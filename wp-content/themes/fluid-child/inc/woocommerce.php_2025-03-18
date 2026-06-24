@@ -1,0 +1,339 @@
+<?php
+// Hide WooCommerce price on product page
+remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_price', 10);
+
+add_filter('woocommerce_cart_needs_payment', 'enable_payment_for_zero_price', 10, 2);
+
+function enable_payment_for_zero_price($needs_payment, $cart)
+{
+    if ($cart->get_total('edit') <= 0) {
+        return true; // Show payment options even for zero total
+    }
+
+    return $needs_payment;
+}
+
+add_filter('woocommerce_thankyou_order_received_text', 'custom_order_received_text', 10, 2);
+
+function custom_order_received_text($text, $order)
+{
+    echo '<style>.woocommerce-order-overview__payment-method { display: none !important; }</style>';
+    $new_message = "Thank you for your order! If your order requires manager approval, a copy of this order request will go to the approving manager for review and approval.  A Wireless Care Team representative will provide updates throughout the order process, and you can check the status of this order from your account dashboard page.";
+
+    return $new_message;
+}
+
+// Remove payment method from WooCommerce thank you page order details
+add_filter('woocommerce_get_order_item_totals', 'remove_payment_method_thankyou_order_details', 10, 3);
+
+function remove_payment_method_thankyou_order_details($total_rows, $order, $tax_display)
+{
+    if (!current_user_can('credit_card_user') && !is_wc_endpoint_url('order-received') && !is_wc_endpoint_url('view-order')) {
+        unset($total_rows['payment_method']);
+    }
+
+    if (is_wc_endpoint_url('order-received') && isset($total_rows['payment_method'])) {
+        if (!current_user_can('credit_card_user')) {
+            unset($total_rows['payment_method']);
+        }
+    }
+
+    if (is_wc_endpoint_url('view-order') && isset($total_rows['payment_method'])) {
+        if (!current_user_can('credit_card_user')) {
+            unset($total_rows['payment_method']); // Remove payment method row
+        }
+    }
+
+    return $total_rows;
+}
+
+// Remove the billing address section from WooCommerce My Account page
+add_filter('woocommerce_my_account_get_addresses', 'remove_billing_address_my_account_content', 10, 2);
+
+function remove_billing_address_my_account_content($addresses, $customer_id)
+{
+    if (!current_user_can('credit_card_user')) {
+        echo '<style>.woocommerce-column--billing-address { display: none !important; }</style>';
+        unset($addresses['billing']); // Remove billing address
+        return $addresses;
+    }
+}
+
+add_filter('woocommerce_order_details_after_customer_details', 'custom_remove_billing_address_section');
+
+function custom_remove_billing_address_section()
+{
+    if (!current_user_can('credit_card_user')) {
+        echo '<style>.woocommerce-column--billing-address { display: none !important; }</style>';
+    }
+}
+
+add_filter('woocommerce_checkout_fields', 'conditional_remove_billing_address_fields');
+function conditional_remove_billing_address_fields($fields)
+{
+    if (!current_user_can('credit_card_user')) {
+        unset($fields['billing']);
+    }
+	$fields['shipping']['shipping_state']['label'] = 'State';
+	$fields['shipping']['shipping_city']['label'] = 'City/Providence';
+	$fields['shipping']['shipping_postcode']['label'] = 'Zip Code / Postal Code';
+    return $fields;
+}
+
+add_filter('woocommerce_email_order_meta_fields', function ($fields) {
+    if (!current_user_can('credit_card_user')) {
+        unset($fields['billing']);
+    }
+    return $fields;
+}, 10);
+
+//carrier dropdown
+function woocommerce_category_filter_dropdown()
+{
+    if (is_shop() || is_product_category()) {
+
+        $category = get_queried_object();
+        $current_cat = esc_html($category->name);
+        // $categories = get_terms( array(
+        //     'taxonomy'   => 'product_cat',
+        //     'hierarchical' => 2,
+        //     'show_option_none' => '',
+        //      'hide_empty' => 0,
+        //     'parent'      => get_queried_object_id()
+        // ));
+
+        $carriers_has_no_sub_cat = "";
+        $has_grand_parent = "";
+
+        $term_id = get_queried_object_id();
+
+        // Get the term object for the current term
+        $term = get_term($term_id, 'product_cat'); // 'product_cat' is the taxonomy for WooCommerce product categories
+
+        // Check if the term has a parent
+        if ($term->parent != 0) {
+            // If it has a parent, get the parent term
+            $parent_term = get_term($term->parent, 'product_cat');
+
+            // Check if the parent term has a parent (grandparent)
+            if ($parent_term->parent != 0) {
+                // If the parent has a parent, get the grandparent term
+                $grandparent_term = get_term($parent_term->parent, 'product_cat');
+
+                // Display the grandparent category ID
+                // echo 'Grandparent category ID: ' . $grandparent_term->term_id;
+                $has_grand_parent = 1;
+
+            } else {
+                //echo 'This category has no grandparent (parent is a top-level category).';
+                $carriers_has_no_sub_cat = 1;
+            }
+        } else {
+            //echo 'This category has no parent (it is a top-level category).';
+        }
+
+        // Get the current category ID
+        $current_category_id = get_queried_object_id();
+
+        // Get the first-level subcategories of the current category
+        $first_level_subcategories = get_terms(array(
+            'taxonomy' => 'product_cat',
+            'parent' => $current_category_id,
+            'hide_empty' => false, // Include even categories with no products
+        ));
+
+        // Check if the current category has first-level subcategories
+        if (!empty($first_level_subcategories)) {
+            $has_second_level_subcategories = false;
+
+            // Loop through each first-level subcategory
+            foreach ($first_level_subcategories as $subcategory) {
+                // Check if this subcategory has its own subcategories (second level)
+                $second_level_subcategories = get_terms(array(
+                    'taxonomy' => 'product_cat',
+                    'parent' => $subcategory->term_id,
+                    'hide_empty' => false, // Include even categories with no products
+                ));
+
+                // If any first-level subcategory has second-level subcategories, set the flag
+                if (!empty($second_level_subcategories)) {
+                    $has_second_level_subcategories = true;
+                    break; // No need to check further once we find one second-level subcategory
+                }
+            }
+
+            // Check if the category has exactly 2 levels of subcategories
+            if ($has_second_level_subcategories) {
+                //echo 'This category has 2 levels of subcategories.';
+                $grandparent_term = get_term($parent_term->parent, 'product_cat');
+
+                $categories = get_terms(array(
+                    'taxonomy' => 'product_cat',
+                    'hierarchical' => 1,
+                    'show_option_none' => '',
+                    'hide_empty' => 0,
+                    'parent' => get_queried_object_id()
+                ));
+            } else {
+                //echo 'This category has only 1 level of subcategories.';
+                if ($carriers_has_no_sub_cat == 1) {
+                    $parent = get_queried_object_id();
+                } else {
+                    $parent = $grandparent_term->term_id;
+                }
+
+                if ($has_grand_parent == 1) {
+                    $parent = $parent_term->term_id;
+                } else {
+                    $parent = get_queried_object_id();
+                }
+                $categories = get_terms(array(
+                    'taxonomy' => 'product_cat',
+                    'hierarchical' => 1,
+                    'show_option_none' => '',
+                    'hide_empty' => 0,
+                    'parent' => $parent
+                ));
+            }
+        } else {
+            //echo 'This category has no subcategories.';
+
+            $categories = get_terms(array(
+                'taxonomy' => 'product_cat',
+                'hierarchical' => 1,
+                'show_option_none' => '',
+                'hide_empty' => 0,
+                'parent' => $parent_term->term_id
+            ));
+        }
+
+        $exclude_slugs = array('compugen_port', 'microserve_port', 'compugen_port-employee_port', 'microserve_port-employee_port', 'compugen_port-manager_port', 'microserve_port-manager_port');
+
+        // Get the current URL
+        $current_url = home_url(add_query_arg(null, null));
+
+        // Parse the URL to get the path
+        $path = parse_url($current_url, PHP_URL_PATH);
+
+        // Split the path by slashes
+        $path_parts = array_filter(explode('/', $path));
+
+        // Get the last part of the path, which should be the category
+        $last_category_slug = end($path_parts);
+        $term = get_term_by('slug', $last_category_slug, 'product_cat');
+
+        //echo "+++++++++++++".$term->slug;
+
+        if (!empty($categories)) {
+
+            echo '<form class="carrier" method="GET" action="/">
+                    <select name="product_cat" onchange="this.form.submit()">';
+            foreach ($categories as $category) {
+                if (in_array($category->slug, $exclude_slugs) && $current_cat == "Port to a New Carrier") {
+                    continue; // Skip this category
+                }
+                $selected = ($term->slug == $category->slug) ? 'selected' : '';
+                echo '<option value="' . esc_attr($category->slug) . '" ' . $selected . '>' . esc_html($category->name) . '</option>';
+            }
+            echo '</select></form>';
+        }
+    }
+}
+add_action('woocommerce_before_shop_loop', 'woocommerce_category_filter_dropdown');
+
+add_action('custom_before_product_loop', 'woocommerce_category_filter_dropdown', 10);
+
+//remover filter for transfer to personal
+add_action('wp', function () {
+    if (is_product_category()) {
+        $current_category = get_queried_object(); 
+
+        if ($current_category && strpos($current_category->slug, '_personal') !== false) {
+            remove_action('custom_before_product_loop', 'woocommerce_category_filter_dropdown', 10);
+        }
+    }
+});
+
+//remove sorting
+remove_action('woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30);
+
+function remove_price_from_category_grid( $price ) {
+    if ( is_product_category() || is_shop() ) {
+        return ''; // Remove the price
+    }
+    return $price; // Otherwise, keep the price
+}
+add_filter( 'woocommerce_get_price_html', 'remove_price_from_category_grid' );
+
+
+
+
+
+
+
+
+
+
+
+
+function add_prefix_to_product_title_on_category_page($title)
+{
+    if (is_product_category()) {
+        $prefix = 'Featured: '; // Replace with your desired prefix
+        $title = $prefix . $title;
+        //$parts = explode(' - ', $title);
+
+
+    }
+    return $title;
+}
+add_filter('woocommerce_product_title', 'add_prefix_to_product_title_on_category_page');
+
+
+add_action('wp_head', 'wc_custom_style_callback');
+function wc_custom_style_callback()
+{
+    if (is_user_logged_in() && !current_user_can('credit_card_user')) {
+        ?>
+        <style>
+            fieldset#payment-method {
+                display: none;
+            }
+        </style>
+        <?php
+    }
+}
+
+
+// Add custom link to My Account "My Requests"
+function add_my_requests_link_my_account( $items ) {
+    $new_items = [];
+
+    foreach ( $items as $key => $value ) {
+        $new_items[ $key ] = $value;
+
+        if ( $key === 'orders' ) {
+            // Add custom link
+            $new_items['my-requests-custom'] = __( 'My Requests', 'woocommerce' );
+        }
+    }
+
+    return $new_items;
+}
+add_filter( 'woocommerce_account_menu_items', 'add_my_requests_link_my_account' );
+
+add_filter( 'woocommerce_get_endpoint_url', 'my_request_hook_endpoint', 10, 4 );
+function my_request_hook_endpoint( $url, $endpoint, $value, $permalink ){
+
+    if( $endpoint === 'my-requests-custom' ) {
+
+        // ok, here is the place for your custom URL, it could be external
+        $url = "/view-support-requests";
+
+    }
+    return $url;
+
+}
+
+
+?>

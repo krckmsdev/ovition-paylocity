@@ -1,0 +1,58 @@
+<?php 
+function wc_add_cart_item_data_for_transfer_to_corp_device($data){
+	 if (isset($data['TotalAccessoriesPrice']) && isset($data['TotalAccessoriesPrice'])) {
+        $cart_item_data['TotalAccessoriesPrice'] = sanitize_text_field($data['TotalAccessoriesPrice']);
+
+
+         $acc_qtys = $data['acc_qty'];
+        $devices = $data['mob_device'];
+        foreach($devices as $index =>$device){
+            $qty_index = strtolower(str_replace(' ', '-', $device));
+            $qty = $acc_qtys[$qty_index];
+            $mobile_device_html .= $device.'(QTY:'.$qty.')';
+            if ($index < count($devices) - 1) {
+                $mobile_device_html .= ', ';
+            }
+        }
+
+        $cart_item_data['mob_device'] = sanitize_text_field($mobile_device_html);
+        $cart_item_data['unique_key'] = md5(microtime().rand()); // Ensure unique cart item
+    }
+    if (isset($data['EquipmentPrice']) && isset($data['product-quantity-new'])) {
+        $totalEquipmentPrice = $data['EquipmentPrice'] * $data['product-quantity-new'];
+        $cart_item_data['totalEquipmentPrice'] = $totalEquipmentPrice;
+        $cart_item_data['totalEquipmentQty'] = $data['product-quantity-new'];
+         $cart_item_data['deviceModel'] = $data['deviceModel'];
+    }
+    if (isset($data['tcoprice']) && isset($data['product-quantity-new-ownership'])) {
+        $tcoprice = $data['tcoprice'] * $data['product-quantity-new-ownership'];
+        $cart_item_data['tcoprice'] = $tcoprice;
+    }
+	/*
+	 * *
+	 */
+    //if (isset($data['mobileNo'])) {
+        $cart_item_data['mobileNo'] = $data['mobileNo'];
+        $cart_item_data['wirelessCarrier'] = $data['wirelessCarrier'];
+
+        $cart_item_data['fname'] = $data['fname'];
+        $cart_item_data['lname'] = $data['lname'];
+        $cart_item_data['employeeID'] = $data['employeeID'];
+
+        $cart_item_data['managerFname'] = $data['managerFname'];
+        $cart_item_data['managerLname'] = $data['managerLname'];
+        $cart_item_data['managerEmail'] = $data['managerEmail'];
+        $cart_item_data['costCenter'] = $data['costCenter'];
+        $cart_item_data['uemail'] = $data['uemail'];
+
+        if($data['mobileNo']!= ""){
+                        $cart_item_data['eligible_to_upgrade'] = "Yes";
+                    }else{
+                        $cart_item_data['eligible_to_upgrade'] = "No";
+                    }
+
+        $cart_item_data['unique_key'] = md5(microtime().rand()); // To prevent merging similar items in the cart
+    //}
+    return $cart_item_data;
+}
+?>

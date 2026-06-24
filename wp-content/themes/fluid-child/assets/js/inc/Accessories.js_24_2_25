@@ -1,0 +1,24 @@
+let Accessories = ($) =>{
+    console.log('Accessories function loaded');
+
+    $(document).on('change', '#mopbileNo', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#api_data").val();
+		//alert (otherData);
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");    
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        console.log(DeviceModel[index]);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name").val(WirelessCarrier[index]);
+        $(".device_model").val(DeviceModel[index]);
+        $(".subscription_status").val(CarrierStatus[index]);
+
+
+    });
+}
+export {Accessories};

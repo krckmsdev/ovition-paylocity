@@ -1,0 +1,362 @@
+let TransferToCorporate = ($) => {
+    var ajaxurl = ajax_object.ajaxurl;
+
+    var single_add_to_cart_button = $('.single_add_to_cart_button');
+    single_add_to_cart_button.hide();
+
+    function formatPrice(price) {
+        price = parseFloat(price); // Ensure it's a number
+        return price.toFixed(2);
+    }
+
+    let html = `<div class="custom-pricing-wrap">
+    <h6 style="border-bottom: 1px solid #c6d0e9;padding-bottom: 9px;">Pricing Details  *Hardware pricing is a one-time charge.</h6>
+    <div class="DeviceSelected">
+    <label class="wcpa_field_label">Mobile Device</label>
+    <span class="wcpa_field_price">$0.00</span>
+    </div>
+    <div class="TotalOwnershipPrice">
+    <label class="wcpa_field_label">Total Cost of Ownership (Annual)</label>
+    <span class="wcpa_field_price">$0.00</span>
+    </div>
+    <div class="TotalAccessoriesPrice">
+    <label class="wcpa_field_label">Total Cost of Accessories</label>
+    <span class="wcpa_field_price">$0.00</span>
+    <input type="hidden" class="calculatePrice" name="TotalAccessoriesPrice" value="0.00"/>
+    </div><div class="wcpa_price_summary"><div class="wcpa_total"><span>Total</span><span class="wcpa_price_outer "><span>$</span>0.00</span></div></div></div>
+    `;
+    $('.wcpa_form_outer').after(html);
+
+    $(document).ready(function () {
+        let mobileDeviceSelectionAccordian = `<div class="accordion_container mobileDevicesWrapper">
+                <div class="accordion_head accordion_head_transfer">Mobile Device Selection <span class="plusminus">+</span></div>
+                <div class="accordion_body" style="display: none;">
+                    <span id="mobile-device-error" style="color:red;">No device found ! Please select Wireless Carrier and Device Type.</span>
+                </div>
+            </div>`;
+
+        $('.wcpa_form_id_9669').after(mobileDeviceSelectionAccordian);
+
+        let mobileDeviceSectionPrice = `<div>
+            <div class="product-pricing-details-custom-new">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mobile Device</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #f3f1f1;">
+                            <td colspan="3">
+                                <div class="alert alert-warning">Please select Mobile Device</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div>
+                <div class="accordion_container accessorySelection">
+                    <div class="accordion_head accordion_head_accessories_transfer">Accessory Selection<span class="fluid-loader-container"
+                            style="display:none;"><img class="fluid-loader" src="/wp-content/themes/fluid-child/assets/images/loading.gif" /></span>
+                        <span class="plusminus">+</span>
+                    </div>
+                    <div class="accordion_body" style="display: none;">
+                        <div class="alert alert-warning">Please select Mobile Device</div>
+                    </div>
+                </div>
+            </div>`;
+
+        $('.mobileDevicesWrapper').after(mobileDeviceSectionPrice);
+
+    });
+
+    $('#field_select_2908808553, #field_select-2915306625').change(function () {
+        var obj = $('.accordion_head_transfer');
+        var objAccesories = $('.accordion_head_accessories_transfer');
+        var wirelessCarrierSelectedValue = $('#field_select_2908808553').val();
+        var deviceTypeSelectedValue = $('#field_select-2915306625').val();
+        let accordianBody = '<span id="mobile-device-error" style="color:red;"></span>';
+
+        if (!wirelessCarrierSelectedValue && !deviceTypeSelectedValue) {
+            if ($('#mobile-device-error').length) {
+                $('#mobile-device-error').text('No device found ! Please select Wireless Carrier and Device Type.');
+                refreshMobileDevicePrice();
+                objAccesories.parent().find('.accordion_body').html('No accessories found.');
+            } else {
+                obj.parent().find(".accordion_body").html(accordianBody);
+                $('#mobile-device-error').text('No device found ! Please select Wireless Carrier and Device Type.');
+                refreshMobileDevicePrice();
+                objAccesories.parent().find('.accordion_body').html('No accessories found.');
+            }
+        } else if (!wirelessCarrierSelectedValue && deviceTypeSelectedValue) {
+            if ($('#mobile-device-error').length) {
+                $('#mobile-device-error').text('No device found ! Please select Wireless Carrier.');
+                refreshMobileDevicePrice();
+                objAccesories.parent().find('.accordion_body').html('No accessories found.');
+            } else {
+                obj.parent().find(".accordion_body").html(accordianBody);
+                $('#mobile-device-error').text('No device found ! Please select Wireless Carrier.');
+                refreshMobileDevicePrice();
+                objAccesories.parent().find('.accordion_body').html('No accessories found.');
+            }
+        } else if (wirelessCarrierSelectedValue && !deviceTypeSelectedValue) {
+            if ($('#mobile-device-error').length) {
+                $('#mobile-device-error').text('No device found ! Please select Device Type.');
+                refreshMobileDevicePrice();
+                objAccesories.parent().find('.accordion_body').html('No accessories found.');
+            } else {
+                obj.parent().find(".accordion_body").html(accordianBody);
+                $('#mobile-device-error').text('No device found ! Please select Device Type.');
+                refreshMobileDevicePrice();
+                objAccesories.parent().find('.accordion_body').html('No accessories found.');
+            }
+        } else {
+            // getMobileDevice(wirelessCarrierSelectedValue, deviceTypeSelectedValue);
+            // refreshMobileDevicePrice();
+
+            $.ajax({
+                url: ajaxurl,  
+                type: 'POST',
+                data: {
+                    action: 'mobile_devices_by_carrieranddevicetype', 
+                    wirelessCarrier: wirelessCarrierSelectedValue,
+                    DeviceType : deviceTypeSelectedValue
+                },
+                success: function(response) {
+                    if (response) {
+                        console.log(response.data);
+                        if (response.data.length != 0) {
+                            generate_mobile_devices_checkboxes($,response).then(result => {
+                                $('.mobileDevicesWrapper .accordion_body').html(result);
+                                generate_total_price();
+                            });
+                        } else {
+                            obj.parent().find(".accordion_body").html(accordianBody);
+                            $('#mobile-device-error').text('No device found.');
+                            generate_total_price();
+                        }
+                        
+                        //console.log(response);
+                    } else {
+
+                    }
+                },
+                error: function(xhr, status, error) {
+                    
+                    console.error("AJAX error:", status, error);
+                    alert("There was an error loading the content.");
+                }
+            });
+        }
+    });
+
+    $(document).on('click','.mob_device',function(){
+        $('.mob_device').not(this).prop('checked', false);
+        if ($(this).is(":checked")) {
+            
+            let params = {
+                deviceName : $(this).val(),
+                price : $(this).data('price'),
+                TcoPrice:$(this).data('tcoprice'),
+            };
+
+            let html = generate_mobile_pricing_table(params);
+
+            $('.product-pricing-details-custom-new tbody').html(html);
+
+            let accessoriesParams = {
+                carrier: $('#field_select_2908808553').val().trim(),
+                deviceModel : $('.mob_device:checked').val()
+            };
+
+            console.log('accessories param - '+ accessoriesParams);
+
+            generate_accessories(accessoriesParams).then(result => {
+                $('.accessorySelection').find(".accordion_body").html(result);
+            });
+
+            $('.TotalOwnershipPrice .wcpa_field_price').html('$'+formatPrice(params.TcoPrice));
+            /*
+            *
+            */
+           $('.DeviceSelected .wcpa_field_label').html(`Mobile Device: <strong>${params.deviceName}</strong>`);
+           $('.DeviceSelected .wcpa_field_price').html('$'+formatPrice(params.price));
+            generate_total_price();
+            single_add_to_cart_button.show();
+        }else {
+            single_add_to_cart_button.hide();
+        }
+
+    });
+
+    $(document).on('change','.accessoryItem',function(){
+        let totalAccessoryPrice = generate_total_cost_of_accessories($);
+        //console.log(totalAccessoryPrice);
+        $('.TotalAccessoriesPrice .wcpa_field_price').html('$'+formatPrice(totalAccessoryPrice));
+        $('.calculatePrice').val(totalAccessoryPrice);
+        /*
+        *
+        */
+        generate_total_price();
+    });
+
+    function generate_accessories(params) {
+        return new Promise((resolve, reject) => {
+            $.ajax({
+                url: ajaxurl,  
+                type: 'POST',
+                data: {
+                    action: 'get_accessories_func', 
+                    carrier: params.carrier,
+                    deviceModel: params.deviceModel
+                },
+                success: function(response) {
+                    if (response) {
+                        resolve(response); // ✅ Resolve the Promise with the response
+                    } else {
+                        reject("No accessories found.");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("AJAX error:", status, error);
+                    reject(error); // ✅ Reject the Promise on error
+                }
+            });
+        });
+    }
+
+    function generate_mobile_pricing_table(params){
+        let html = `<tr>
+                <td> ${params.deviceName}:</td>
+                <td>
+                 $${formatPrice(params.price)} 
+                    <input type="hidden" name="EquipmentPrice" value="${params.TcoPrice}">
+                    <input type="hidden" name="deviceModel" value="${params.deviceName}">
+                </td>
+                <td>
+                    <input type="text" readonly="" class="product-quentaty-new" name="product-quantity-new" min="1" value="1" style="width: 96px;
+                    padding: 5px 15px 5px 36px;
+                    text-align: left;">
+                </td>
+                </tr>
+                <tr>
+                <td>Total Cost of Ownership (Annual):</td>
+                <td class="tco-price-new">
+                $${formatPrice(params.TcoPrice)}
+                    <input type="hidden" class="tcoprice" name="tcoprice" value="${params.TcoPrice}">
+                </td>
+                <td class="">
+                
+                <input type="text" name="product-quantity-new-ownership" value="1" readonly="" style="
+                    width: 96px;
+                    padding: 5px 15px 5px 36px;
+                    text-align: left;
+                "> 
+                </td>
+            </tr>`;
+            return html;
+          
+    }
+
+    function generate_mobile_devices_checkboxes($,response){
+        return new Promise((resolve, reject) => {
+           
+           let html = `<table>`;
+
+           html += `<thead>
+                    <tr>
+                    <th>Corporate Approved Device</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    </tr>
+                    </thead>
+                    <tbody>`;
+        $.each(response.data,function(index, item){
+            html +=`<tr class="device-check">
+            <td for="mob_device" class="dev-name">
+
+                <input type="checkbox" class="mob_device" name="mob_device[]" value="${item.DeviceModel}" data-price="${item.EquipmentPrice}" data-TcoPrice="${item.TcoPrice}">
+
+                <label>${item.DeviceModel}</label>
+
+            </td>
+            <td class="dev-price">
+
+            $${formatPrice(item.EquipmentPrice)}
+
+            </td>
+            <td class="dev-qty">
+
+                <input type="number" class="acc_qty" value="1" name="acc_qty[apple-headphones-with-lightning-connector]" readonly>
+
+            </td>
+        </tr>`;
+        });
+          html += `</tbody></table>`;        
+            //return html;
+            resolve(html);
+        });
+            
+    } 
+
+    function generate_total_price(){
+        let TcoPrice = +$('.mob_device:checked').data('tcoprice');
+        let DeviceName = $('.mob_device:checked').val();
+        let DevicePrice = +$('.mob_device:checked').data('price');
+        let TotalAccesoryPrice = +$('.calculatePrice').val();
+        let TotalPrice = TcoPrice + DevicePrice + TotalAccesoryPrice;
+
+
+        TcoPrice = isNaN(TcoPrice) ? "00.00" : TcoPrice;
+        let DeviceNameSummary = (DeviceName === undefined) ? "Mobile Device" : `Mobile Device:<strong>${DeviceName}</strong>`;
+        DevicePrice = isNaN(DevicePrice) ? "00.00" : DevicePrice;
+        TotalAccesoryPrice = isNaN(TotalAccesoryPrice) ? "00.00" : TotalAccesoryPrice;
+        TotalPrice = isNaN(TotalPrice) ? "00.00" : TotalPrice;
+
+        if(DeviceName == undefined){
+            $('.product-pricing-details-custom-new tbody').html(`<tr style="background: #f3f1f1;"><td colspan="3"><div class="alert alert-warning">Please select Mobile Device</div></td></tr>`);
+
+            $('.accessorySelection tbody').html(`<tr style="background: #f3f1f1;"><td colspan="3"><div class="alert alert-warning">Please select Mobile Device</div></td></tr>`);
+        }
+
+        $('.DeviceSelected .wcpa_field_label').html(DeviceNameSummary);
+        $('.DeviceSelected .wcpa_field_price').html('$'+formatPrice(DevicePrice));
+        $('.TotalOwnershipPrice .wcpa_field_price').html('$'+formatPrice(TcoPrice));
+
+        if($('.accessoryItem:checked').val() == undefined){
+            $('.TotalAccessoriesPrice .wcpa_field_price').html('$0.00');
+            $('.calculatePrice').val(0);
+        }
+       
+
+        $('.wcpa_price_summary .wcpa_price_outer').html('<span>$</span>'+formatPrice(TotalPrice));
+       
+
+        console.log('Generate Price:',DeviceName,TcoPrice,DevicePrice,TotalAccesoryPrice,TotalPrice);
+    }
+
+    function generate_total_cost_of_accessories($){
+        var selectedValues = [];
+        var TotalAccessoriesPrice = 0;
+        // Loop through all the selected checkboxes
+        $('.accessoryItem:checked').each(function() {
+            // Get the value of each selected checkbox
+            
+            selectedValues.push({
+                value: $(this).val(),
+                price: $(this).data('price'),
+                qty:$(this).closest('.device-check').find('.acc_qty').val()
+            });
+            var price = +$(this).data('price');
+            var qty = +$(this).closest('.device-check').find('.acc_qty').val();
+            TotalAccessoriesPrice = TotalAccessoriesPrice + (price*qty)
+        });
+        return TotalAccessoriesPrice;
+    }
+
+}
+
+export { TransferToCorporate };

@@ -1,0 +1,136 @@
+<!-- <div class="my-custom-template">
+    <h1>Hello, <?php //echo esc_html($name); ?>!</h1>
+    <p>This is a custom template rendered from a variable.</p>
+</div> -->
+
+
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+
+</head>
+
+<body>
+<table style="width: 750px; border: 1px solid #f0f0f0; padding: 7px; font-size: 14px; font-family: Verdana, Geneva, Tahoma, sans-serif; line-height: 21px; " align="center">
+    <tr>
+        <td>
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 10px; "><img src="<?php echo esc_url($logo_url); ?>" height="56" width="150"></td>
+                </tr>
+                <tr>
+                    <td>
+                        <p style="font-size: 20px; font-weight: bold; margin: 0; padding: 20px 0 8px;">Your Order #<?php echo esc_html($order_id); ?></p>
+                        <p style="margin: 0; padding: 0 0 15px;">Placed on <?php echo esc_html($created_at); ?></p>
+                        <p style="margin: 0; padding: 0 0 15px;"><strong>Shipping Info</strong> <br>
+                            <?php echo $shipping_address; ?>
+                            <!-- David Matz<br>
+                            4222 crescent street apt 4A<br>
+                            Long island city, New York, 11101<br>
+                            United States<br>
+                            T: 3322595537 -->
+                        </p>
+                        <h4 style="padding: 0 0 10px 0; margin: 0;">Order Comment : <?= esc_html($order_comment); ?> </h4>
+                        
+                        <table style="width: 100%; background-color: #fff;">
+                            <tr style="background: #216cfd; color: #fff;">
+                                <td style="padding: 10px;"><strong>Items</strong></td>
+                                <td style="padding: 10px; text-align: center;"><strong>Qty</strong></td>
+                                <td style="padding: 10px; text-align: center;"><strong>Price</strong></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #ececec;">
+                                    <p style="margin: 0; padding: 0 0 5px;"><?= $title; ?></p>
+                                    <p style="margin: 0; padding: 0 0 15px;">SKU: <?= $sku; ?></p>
+
+                                    <?php foreach ($itemMetaData as $index => $meta) { 
+
+                                        $value = '';
+
+                                        //skip the meta product addons data 
+                                        if (strpos($meta->key, '_WCPA_order_meta_data') !== false || strpos($meta->key, '_wcpa_order_meta_key_label_map') !== false || strpos($meta->key, 'wcpa_empty_label') !== false || strpos($meta->key, 'Agreements') !== false) {
+                                            continue; // Skip this meta
+                                        }
+                                    ?>
+                                        <?php if (strpos($meta->key, 'Would you like to remain') !== false) { 
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'wireless carrier options') !== false) { 
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Color options') !== false) {
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Upgrade to new hardware') !== false) { 
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Returning your existing device') !== false) {
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Will this be a new line of service') !== false) {
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px ;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Memory Option') !== false) {
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Color Option') !== false) {
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?></p>
+                                        <?php } elseif (strpos($meta->key, 'Optional Accesorries') !== false) {
+                                            $value = explode('|', $meta->value);
+                                        ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html(trim($value[0])); ?>. ' '. <?= esc_html(trim($value[2])); ?></p>
+                                        <?php } else { ?>
+                                            <p style="margin: 0; padding: 0 0 15px;"><strong><?= esc_html($meta->key); ?>:</strong><br><?= esc_html($meta->value); ?></p>
+                                        <?php } ?>
+                                    <?php } ?>
+                                </td>
+                                <td style="padding: 10px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;">1</td>
+                                <td style="padding: 10px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;">$<?= esc_html($subTotal); ?></td>
+                            </tr>
+
+                               <tr>
+                                <td style="padding: 5px 10px; border-bottom: 1px solid #ececec;"><strong>Subtotal</strong></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;"></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;">$<?= esc_html($subTotal); ?></td>
+                              </tr>
+                               <tr>
+                                <td style="padding: 5px 10px; border-bottom: 1px solid #ececec;"><strong>Shipping & Handling</strong></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;"></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;">$<?= esc_html($shipping_cost); ?></td>
+                              </tr>
+                              <tr>
+                                <td style="padding: 5px 10px; border-bottom: 1px solid #ececec;"><strong>Tax</strong></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;"></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center; border-bottom: 1px solid #ececec;">$<?= esc_html($tax); ?></td>
+                              </tr>
+                              <tr>
+                                <td style="padding: 16px 10px 20px; font-size: 18px;"><strong>Grand Total</strong></td>
+                                <td style="padding: 5px 20px; font-weight: bold; vertical-align: top; text-align: center;"></td>
+                                <td style="padding: 16px 20px; font-weight: bold; vertical-align: top; text-align: center; font-size: 18px;">$<?= esc_html($grand_total); ?></td>
+                              </tr>
+
+
+                        </table>
+                       <p style="font-size: 16px; line-height: 25px;">Thank You,<br>
+                      <strong>Mobility Support</strong></p> 
+
+
+                    </td>
+                </tr>
+              
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<?php 
+define('API','http://20.40.217.59:8090/ApprRequest.svc');
+function api($endpoint,$data_array = []){
+        $result = array();
+       /* $endpoint = API.'/FetchOWMDemoEmployeeDetails';
+        $data_array = [
+            "EmailAddress" =>$email
+        ];*/
+        $data_json = json_encode($data_array);
+
+
+
+        try {
+            $ch = curl_init();
+
+            curl_setopt($ch, CURLOPT_URL, $endpoint);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_json);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            $response = curl_exec($ch);
+            if ($response && !empty($response)) {
+                $result[0] = json_decode($response);
+                $result[1] = 'target="_blank"';
+
+            }
+
+        } catch (Exception $e) {
+            //'Message: ' . $e->getMessage();
+            $result[0] = "";
+            $result[1] = '';
+
+        }
+
+    return json_encode($result);
+}
+
+
+// function getEmployee($email){
+
+//     // echo $email;
+//     // die;
+//     $result = array();
+
+//     $endpoint = API.'/FetchOWMDemoEmployeeDetails';
+
+//     $data_array = [
+//         "EmailAddress" =>$email
+//     ];
+
+//     $response = api($endpoint,$data_array);
+    
+//     return $response;
+    
+
+// }
+
+function eligibility_lookup_callback($email, $empid,$empMob){
+    $result = array();
+
+    $endpoint = API.'/OWMDEMOGetEligibilityDetails';
+
+    $data_array = [
+        "EmailAddress" =>$email
+        //"EmployeeId" =>$empid,
+        //"PhoneNumber"=>$empMob
+    ];
+
+    $response = api($endpoint,$data_array);
+    
+
+
+    return $response;
+
+}
+
+// add_action( 'wp_ajax_get_emp_details', 'get_emp_details_callback' );
+// function get_emp_details_callback() {
+
+//     if (isset($_POST['emp_nonce_field']) && wp_verify_nonce($_POST['emp_nonce_field'], 'emp_nonce')) {
+//         $email = $_POST['email'];
+//         //$response = api_callback($email);
+//         $endpoint = API.'/FetchOWMDemoEmployeeDetails';
+//         $data = [
+//             "EmailAddress" =>$email
+//         ];
+//         $response = api($endpoint,$data);
+//         echo $response;
+//     } else{
+
+//         echo "failed";
+//     }
+//  die;
+// }
+
+
+add_action( 'wp_ajax_get_manager_emp_details', 'get_manager_emp_details_callback' );
+function get_manager_emp_details_callback() {
+
+    // if (isset($_POST['emp_nonce_field']) && wp_verify_nonce($_POST['emp_nonce_field'], 'emp_nonce')) {
+    //     $email = $_POST['email'];
+    //     $response = eligibility_lookup_callback($email);
+    //     echo $response;
+    // } else{
+
+    //     echo "failed";
+    // }
+    $email = $_POST['email'];
+    $empid = $_POST['empid'];
+    $empMob = $_POST['empMob'];
+    $response = eligibility_lookup_callback($email, $empid,$empMob);
+    echo $response;
+
+ die;
+}
+
+add_action( 'wp_ajax_get_category_logo', 'get_category_logo_callback' );
+function get_category_logo_callback() {
+
+    // Initialize the response variable as an empty string.
+    $response = '';
+
+    // Check if the category ID is provided.
+    if ( isset($_POST['categoryId']) ) {
+        $parent_category_id = $_POST['categoryId']; 
+        $term = get_term($parent_category_id, 'product_cat');
+        $category_name = $term->name;
+        $category_description = $term->description; 
+        
+        // Fetch subcategories based on the parent category ID.
+        $subcategories = get_terms( array(
+            'taxonomy'   => 'product_cat',
+            'hierarchical' => 1,
+            'show_option_none' => '',
+            'hide_empty' => 0,
+            'parent'      => $parent_category_id
+        ));
+
+        // Check if any subcategories are returned.
+        if (!empty($subcategories)) {
+
+            $response .= "<h2 style='text-align:center; color:#005293; '>" .$category_description
+            ."</h2>";
+            $response .= "<div style ='display: flex;flex-wrap: wrap;justify-content: center;'>";
+            foreach ($subcategories as $subcategory) {
+                // Get the subcategory name.
+                $subcategory_name = $subcategory->name;
+                // only at & varizon category
+                if($subcategory_name == 'AT&T' || $subcategory_name == 'AT&amp;T' || $subcategory_name == 'Verizon'){
+                    // Get the subcategory URL.
+                    $subcategory_url = get_term_link($subcategory);
+
+                    // Get the subcategory featured image.
+                    $thumbnail_id = get_term_meta($subcategory->term_id, 'thumbnail_id', true);
+                    $thumbnail_url = wp_get_attachment_url($thumbnail_id); // Get the image URL.
+
+                
+                    // If the subcategory has a featured image, append it to the response.
+                    if ($thumbnail_url){
+                        $response .= '<div style="margin-bottom:10px;">';
+                        $response .= '<a href="' . esc_url($subcategory_url) . '" ><img src="' . esc_url($thumbnail_url) . '" alt="' . esc_attr($subcategory_name) . '" style="max-width: 200px;"/> </a>';
+                        // $response .= '<br><strong>' . esc_html($subcategory_name) . '</strong>';
+                        // $response .= '<br><a href="' . esc_url($subcategory_url) . '" target="_blank">View Subcategory</a>';
+                        $response .= '</div>';
+                    } else {
+                        // If no image is available, show a message.
+                        $response .= '<div>';
+                        $response .= '<strong>' . esc_html($subcategory_name) . '</strong> - No featured image available.<br>';
+                        $response .= '<a href="' . esc_url($subcategory_url) . '">View Subcategory</a>';
+                        $response .= '</div><br>';
+                    }
+                }
+            }
+            $response .= "</div>";
+        } else {
+            // If no subcategories are found, show a message.
+            $response = 'No subcategories found.';
+        }
+    } else {
+        // If no category ID is provided, show an error message.
+        $response = 'Category ID not provided.';
+    }
+
+    // Output the response and terminate the request properly.
+    echo $response;
+    wp_die(); // Required to properly terminate the AJAX request.
+}
+
+
+
+
+
+function get_manager_employeelist($email){
+
+
+    $result = array();
+
+        $endpoint = API.'/OWMDEMOGetEmployeeDetailsForDropdown';
+
+        $data_array = [
+            "EmailAddress" =>$email
+        ];
+        $response = api($endpoint,$data_array);
+    
+
+        return $response;
+
+}
+
+//pass through url for login start
+
+
+function generate_string($input, $strength = 16) 
+    {
+        $input_length = strlen($input);
+        $random_string = '';
+        for($i = 0; $i < $strength; $i++) {
+            $random_character = $input[mt_rand(0, $input_length - 1)];
+            $random_string .= $random_character;
+        }
+        return $random_string;
+    }
+function get_pass_through_key_from_email($email){
+
+
+    $result = array();
+
+        $endpoint = API.'/FetchOWMDEMOAPIKey';
+
+        $permitted_chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $old_hash_key = generate_string($permitted_chars, 30);
+
+        $data_array = [
+            "frontendkey" =>"EHEm2GeiMKsJzV6APSPcQkQxeFV8jO1",
+            "emailid"=>$email
+        ];
+        $data_json = json_encode($data_array);
+
+        try {
+            $ch = curl_init();
+
+            curl_setopt($ch, CURLOPT_URL, $endpoint);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_json);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            $response = curl_exec($ch);
+            if ($response && !empty($response)) {
+                $result[0] = json_decode($response);
+                
+
+            }
+
+        } catch (Exception $e) {
+            //'Message: ' . $e->getMessage();
+            $result[0] = "";
+            $result[1] = '';
+
+        }
+
+    return json_encode($result);
+
+}
+
+
+function get_login_direct_url($email,$frontednapikey,$backendapikey){
+
+
+    $result = array();
+
+        $endpoint = 'http://ezwim-passthru.ovationwireless.com:8089/Passthrough.svc/GetRedirectURL';
+
+        $data_array = [
+            "strEmployeeEmailID"=>base64_encode($email),
+            "strClientName"=>"owmdemo",
+            "frontednapikey" =>$frontednapikey,
+            "backendapikey"=>$backendapikey
+        ];
+        $data_json = json_encode($data_array);
+
+        try {
+            $ch = curl_init();
+
+            curl_setopt($ch, CURLOPT_URL, $endpoint);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_json);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            $response = curl_exec($ch);
+            if ($response && !empty($response)) {
+                $result = $response;
+                
+
+            }
+
+        } catch (Exception $e) {
+            //'Message: ' . $e->getMessage();
+            $result[0] = "";
+            $result[1] = '';
+
+        }
+
+    return $result;
+
+}
+
+
+
+//pass through url for login end
+?>

@@ -1,0 +1,5 @@
+let TransferToCorporate = ($) =>  {
+
+}
+
+export { TransferToCorporate };

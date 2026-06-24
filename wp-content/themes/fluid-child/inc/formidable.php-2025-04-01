@@ -1,0 +1,468 @@
+<?php
+add_filter('frm_setup_new_fields_vars', 'populate_formidable_field_from_db', 10, 2);
+function populate_formidable_field_from_db($field_options, $field)
+{
+
+    $current_user = wp_get_current_user();
+    $uemail = $current_user->user_email;
+    //$result = lookup_api(['EmailAddress' => $uemail]);
+    $data = ['EmailAddress' => $uemail];
+
+    static $api_response = null;
+    if ($api_response === null) {
+        $api_response = formGetData($data);
+
+        if (is_wp_error($api_response)) {
+            return $api_response;
+        }
+        /*echo '<pre>';
+              print_r($api_response);
+             echo '</pre>';*/
+
+    }
+
+    $service_types = explode(',', $api_response['data']['ServiceType']);
+    $SubscriptionNumber = explode(',', $api_response['data']['SubscriptionNumber']);
+    $WirelessCarrier = explode(',', $api_response['data']['WirelessCarrier']);
+    $DeviceModel = explode(',', $api_response['data']['DeviceModel']);
+    $CarrierStatus = explode(',', $api_response['data']['CarrierStatus']);
+    $BillableCostCentre = explode(',', $api_response['data']['BillableCostCentre']);
+    $LOSCostCentre = explode(',', $api_response['data']['LOSCostCentre']);
+    $ContractExpirationDate = explode(',', $api_response['data']['ContractExpirationDate']);
+    /*
+     *
+     */
+    $clean_service_types = array_filter(array_map('trim', $service_types), function ($value, $key) {
+        return $value !== "" && trim($key) !== "";
+    }, ARRAY_FILTER_USE_BOTH);
+
+    $service_type_fst_index = array_keys($clean_service_types)[0];
+
+    $result = $api_response['data'];
+
+    //echo "==============".$service_type_fst_index;
+
+
+
+
+
+
+    if ($field->form_id == 3) {
+        //Fname
+        if ($field->id == 22) {
+
+            $field_options['value'] = $result['FirstName'];
+            //$field_options['value'] = $result['data']['FirstName'];
+        }
+        //Lname
+        if ($field->id == 23) {
+
+            $field_options['value'] = $result['LastName'];
+        }
+        //CostCenter
+        if ($field->id == 292) {
+
+            $field_options['value'] = $result['CostCentre'];
+        }
+        //Billable CostCenter
+        if ($field->id == 293) {
+            $field_options['type'] = "select";
+            $field_options['options'] = []; // Initialize options array
+
+            // Add the search placeholder option
+            $field_options['options'][] = [
+                'value' => '',
+                'label' => '',
+                'disabled' => true,  // Make it unselectable after choosing
+                'selected' => true   // Set it as the default option
+            ];
+
+
+        }
+        //Cost Center
+        if ($field->id == 45) {
+
+            //$field_options['options'] = array('option1','option2');
+            $field_options['options'] = !empty($result['BillableCostCentre']) ? array_unique(explode(',', $result['BillableCostCentre'])) : [];
+
+            //$field_options['options'] = $result['CostCentre'];
+        }
+        //Carrier
+        if ($field->id == 38) {
+            $field_options['value'] = $WirelessCarrier[$service_type_fst_index];
+        }
+        //Wireless Mobile No
+        if ($field->id == 37) {
+            $field_options['type'] = 'select';
+            // $field_options['options'] = array('option1','option2');
+            $field_options['options'] = $SubscriptionNumber;
+            $field_options['default_value'] = $field_options['options'][$service_type_fst_index];
+        }
+
+        //Device Model
+        if ($field->id == 247) {
+            $field_options['value'] = $DeviceModel[$service_type_fst_index];
+        }
+        //Subscription Status
+        if ($field->id == 248) {
+
+            $field_options['value'] = $CarrierStatus[$service_type_fst_index];
+        }
+
+        if ($field->id == 285) { // added by apu
+            // Keep only the required keys
+            $filteredData = array_intersect_key($result, array_flip(['DeviceModel', 'CarrierStatus', 'WirelessCarrier', 'ContractExpirationDate', 'LOSCostCentre']));
+            $field_options['value'] = json_encode($filteredData); // complete result in json
+        }
+
+
+
+
+
+
+    }
+    if ($field->form_id == 17) {
+        //Fname
+        if ($field->id == 335) {
+
+            $field_options['value'] = $result['FirstName'];
+            //$field_options['value'] = $result['data']['FirstName'];
+        }
+        //Lname
+        if ($field->id == 336) {
+
+            $field_options['value'] = $result['LastName'];
+        }
+        //CostCenter
+        if ($field->id == 341) {
+
+            $field_options['value'] = $result['CostCentre'];
+        }
+    }
+    include('formidable/forms.php');
+    return $field_options;
+}
+//add_action( 'frm_after_create_entry', 'handle_form_submission', 10, 2 );
+function handle_form_submission($entry_id, $form_id)
+{
+
+
+    // Process the data
+    if ($form_id == 13) {
+        $entry = FrmEntry::getOne($entry_id, true);
+        $email = isset($entry->metas[178]) ? $entry->metas[178] : 'Not working';
+
+        global $wpdb;
+        /* $sql = "
+             Select wft.* from wp_fs_persons  as wfp
+
+             inner join wp_fs_tickets as wft on (wfp.id = wft.customer_id)
+
+             where wfp.email LIKE '$email'
+
+             order by wft.id desc
+
+             limit 0,1
+             ";*/
+        $sql = "Select * from wp_fs_tickets as wft
+    order by wft.id desc 
+    limit 0,1";
+        $results = $wpdb->get_results($sql, ARRAY_A);
+        if (!empty($results)) {
+            // Access the 'id' from the first row
+            $id = $results[0]['id'];
+            create_log('****');
+            create_log('frm_after_create_entry ' . $id);
+            // $field_value = FrmField::get_value( '178', $entry_id ); 
+            $new_post = array(
+                'post_title' => $email . 'test --ID:' . $ticket_ID,
+                'post_content' => json_encode($results),
+                'post_status' => 'publish',  // Set to 'draft' if you don’t want to publish immediately
+                'post_author' => 1,          // Change to the user ID of the author
+                'post_category' => array(1),    // Category ID
+                'post_type' => 'post',      // Can be 'post' or a custom post type
+            );
+
+            // Insert the post into the database
+            // $post_id = wp_insert_post($new_post);
+        } else {
+            echo "No results found.";
+        }
+
+        //create_log('Formidibale Form Fluent Ticket - '. $ticket_ID);
+    }
+
+}
+add_action('frm_success_action', 'handle_form_success', 30, 5);
+
+function handle_form_success($conf_method, $form, $form_options, $entry_id, $extra_args)
+{
+    global $wpdb;
+
+    $sql = "Select * from wp_fs_tickets as wft
+    order by wft.id desc 
+    limit 0,1";
+
+    $results = $wpdb->get_results($sql, ARRAY_A);
+
+    if (!empty($results)) {
+        // Access the 'id' from the first row
+        $id = $results[0]['id'];
+        $ticket_ID = (int) $id;
+    }
+
+    $sqlEntry = "Select wft.id as ticket_id,wfm.key, wfm.value from wp_fs_tickets as wft 
+    inner join wp_fs_meta as wfm on (wfm.object_id = wft.id) 
+    where wft.id = $ticket_ID";
+
+    $ticketResult = $wpdb->get_results($sqlEntry, ARRAY_A);
+
+    $data["insert"]["import_set_run"] = '';
+    $data["insert"]["template_import_log"] = '';
+    $data["insert"]["u_company"] = 'fraserhealth';
+    $data["insert"]["u_order_number"] = 'fs-'.$ticket_ID;
+
+    // create_log('--------');
+    // // Log the form details (useful for debugging)
+    // create_log('-------Form ID: ' . $form->id);
+    // create_log('-------Entry ID: ' . $entry_id);
+    // create_log('------Extra Args: ' . $ticket_ID);
+    create_log('------Ticket Result: ' . json_encode($ticketResult));
+
+    $recepientName = '';
+
+    foreach ($ticketResult as $ticketData) {
+        // create_log('ticketData - '. json_encode($ticketData));
+        if ($ticketData['key'] == 'cf_form_title') {
+            $data["insert"]["u_service_request_type"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_first_name') {
+            $data["insert"]["u_employee_first_name"] = $ticketData['value'];
+            $recepientName = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_last_name') {
+            $data["insert"]["u_employee_last_name"] = $ticketData['value'];
+            $recepientName = $recepientName . ' ' . $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_employee_email') {
+            $data["insert"]["u_employee_email"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_wireless_carrier') {
+            $data["insert"]["u_wireless_carrier"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_corp_mobile_numbe' || $ticketData['key'] == 'cf_personal_number') {
+            $data["insert"]["u_mobile_number"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_los_cost_centre') {
+            $data["insert"]["u_cost_center"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_billable_cost_cen') {
+            $data["insert"]["u_billable_cost_center"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_device_model') {
+            $data["insert"]["u_device_model"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_subscription_stat') {
+            $data["insert"]["u_subscription_status"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_effective_transfe') {
+            $data["insert"]["u_effective_transfer_date"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_alternate_email_a') {
+            $data["insert"]["u_alternate_email_address"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_personal_carrier_') {
+            $data["insert"]["u_personal_carrier_information"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_additional_inform') {
+            $data["insert"]["u_additional_information"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_device_type') {
+            $data["insert"]["u_device_type"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_imei') {
+            $data["insert"]["u_imei"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_int_features') {
+            $data["insert"]["u_international_feature_required"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_departure_date') {
+            $data["insert"]["u_departure_date"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_return_date') {
+            $data["insert"]["u_return_date"] = $ticketData['value'];
+        }
+        
+        if ($ticketData['key'] == 'cf_cc_new_date') {
+            $data["insert"]["u_new_cost_center_effective_date"] = $ticketData['value'];
+        }
+        
+        if ($ticketData['key'] == 'cf_email_sign_auth') {
+            $data["insert"]["u_employee_email_signing_authority"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_cancellation_date') {
+            $data["insert"]["u_cancellation_date"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_upgrd_eligible_da') {
+            $data["insert"]["u_upgrade_eligible"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_area_code_request') {
+            $data["insert"]["u_area_code_requested"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_reassign_email') {
+            $data["insert"]["u_reassign_employee_email_address"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_reassign_firstnam') {
+            $data["insert"]["u_reassign_employee_first_name"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_reassign_last_nam') {
+            $data["insert"]["u_reassign_employee_last_name"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_postal_code') {
+            $data["insert"]["u_postal_code"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_annual_tco') {
+            $data["insert"]["u_annual_tco"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_esim_sim') {
+            $data["insert"]["u_sim_type"] = $ticketData['value'];
+        }
+
+        // if ($ticketData['key'] == 'cf_esim') {
+        //     $data["insert"]["u_reassign_employee_last_name"] = $ticketData['value'];
+        // }
+
+        // if ($ticketData['key'] == 'cf_imei2') {
+        //     $data["insert"]["u_reassign_employee_last_name"] = $ticketData['value'];
+        // }
+
+        if ($ticketData['key'] == 'cf_shipping_address') {
+            $data["insert"]["u_shipping_address"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_unsuspend_date') {
+            $data["insert"]["u_unsuspend_date"] = $ticketData['value'];
+        }
+
+        if ($ticketData['key'] == 'cf_suspension_date') {
+            $data["insert"]["u_suspension_date"] = $ticketData['value'];
+        }
+        
+        
+
+        
+        
+
+    }
+
+    $data["insert"]["u_recipient_name"] = $recepientName;
+    $data["insert"]["u_recipient_email"] = $data["insert"]["u_employee_email"];
+
+    create_ticket($data);
+
+}
+
+
+add_action('wp_ajax_form_get_data', 'formGetData');
+function formGetData($data = [])
+{
+    if (!empty($_POST['email'])) {
+
+        $email = $_POST['email'];
+        $data = ['EmailAddress' => $email];
+    }
+    $result = lookup_api($data);
+
+    /*
+    $result = '{
+        "CarrierStatus": "Active",
+        "ContractExpirationDate": "09/16/2025",
+        "CostCentre": "601.71.5050300",
+        "DeviceModel": "Apple iPhone 12 128GB",
+        "EmailAddress": "adele.lane@fraserhealth.ca",
+        "EmployeeId": 88833304,
+        "EmployeeStatus": "ACTIVE",
+        "EmployeeSubType": "Cost Center Directors",
+        "FirstName": "CAROL",
+        "LastName": "LANE",
+        "ManagerEmailId": "amrit.rai@fraserhealth.ca",
+        "ManagerEmployeeId": "81342828",
+        "ManagerFirstName": "AMRIT",
+        "ManagerLastName": "RAI",
+        "ServiceType": " ",
+        "SubscriptionNumber": "4049804344",
+        "WirelessCarrier": "Rogers Wireless"
+    }';
+    */
+
+    //$result = json_decode($result,TRUE);
+
+
+    if (!empty($result)) {
+        if (!empty($_POST['email'])) {
+            wp_send_json($result);
+            die;
+        } else {
+            return $result;
+        }
+    } else {
+        return [];
+    }
+
+}
+
+add_action('wp_ajax_form_get_data_with_mobile', 'formGetDataFromMobile');
+function formGetDataFromMobile($data = [])
+{
+    if (!empty($_POST['mobile'])) {
+
+        $mobile = $_POST['mobile'];
+        $data = ['MobileNo' => $mobile];
+    }
+    $result = lookup_api_via_mobile($data);
+
+
+
+    //$result = json_decode($result,TRUE);
+
+
+    if (!empty($result)) {
+        if (!empty($_POST['mobile'])) {
+            wp_send_json($result);
+            die;
+        } else {
+            return $result;
+        }
+    } else {
+        return [];
+    }
+
+}
+?>

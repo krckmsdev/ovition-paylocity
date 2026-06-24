@@ -1,0 +1,861 @@
+<?php
+
+define('CUSTOM_LOG_FILE', WP_CONTENT_DIR . '/logs/service-now-create-ticket.log');
+function wc_create_service_now_ticket($order)
+{
+    foreach ($order->get_items() as $item) {
+        // Get meta data for each item
+        $item_meta = $item->get_meta_data(); // Get all item meta data
+
+        $product_id = $item->get_product_id();
+        $product = wc_get_product($product_id);
+        $sku = $product->get_sku();
+        $title = $product->get_title();
+
+        // echo '<pre>';
+        // // echo $sku;
+        // echo json_encode($item_meta);
+        // echo '<pre>';
+
+        if (strpos(strtolower($sku), 'new') !== false) {
+            $data["insert"]["import_set_run"] = '';
+            $data["insert"]["template_import_log"] = '';
+            $data["insert"]["u_company"] = 'fraserhealth';
+            $data["insert"]["u_order_number"] = 'wc-' . $item->get_order_id();
+            $data["insert"]["u_service_request_type"] = 'New Corporate Device and Number';
+
+            $recepientName = $accessory = '';
+            $mobileDeviceIndex = $tcoIndex = $accessoryIndexStart = $accessoryIndexEnd = 0;
+
+            foreach ($item_meta as $index => $metaData) {
+                // echo 'Testing - '. $metaData->key;
+                if ($metaData->key == 'First Name') {
+                    $data["insert"]["u_employee_first_name"] = $metaData->value;
+                    $recepientName = $metaData->value;
+                }
+
+                if ($metaData->key == 'Last Name') {
+                    $data["insert"]["u_employee_last_name"] = $metaData->value;
+                    $recepientName = $recepientName . ' ' . $metaData->value;
+                }
+
+                if ($metaData->key == 'User’s email address') {
+                    $data["insert"]["u_employee_email"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Carrier') {
+                    $data["insert"]["u_wireless_carrier"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'LOS Cost Centre') {
+                    $data["insert"]["u_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Mobile Device Selections') {
+                    $mobileDeviceIndex = $index + 1;
+                    $tcoIndex = $mobileDeviceIndex + 1;
+                }
+
+                if ($mobileDeviceIndex > 0 && $index == $mobileDeviceIndex) {
+                    $deviceAndQtyArray = extractDeviceAndQuantity($metaData->key);
+
+                    $data["insert"]["u_device_model"] = $deviceAndQtyArray['device'];
+                    $data["insert"]["u_product_sku"] = $sku;
+                    $data["insert"]["u_product_quantity"] = $deviceAndQtyArray['qty'];
+                    $data["insert"]["u_price"] = $metaData->value;
+                }
+
+                if ($tcoIndex > 0 && $index == $tcoIndex) {
+                    $data["insert"]["u_annual_tco"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Accessory Selections') {
+                    $accessoryIndexStart = $index + 1;
+                }
+
+                if (preg_match('/_WCPA/', $metaData->key)) {
+                    $accessoryIndexEnd = $index - 1;
+                }
+
+                if ($metaData->key == 'Device Use Case Selections') {
+                    $data["insert"]["u_device_use_case"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Area Code') {
+                    $data["insert"]["u_area_code_requested"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Device Use Case') {
+                //     $data["insert"]["u_device_use_case"] = parseHtmlData($metaData->value);
+                // }
+
+                if (strpos($metaData->key, 'Shared Device Name') !== false) {
+                    $data["insert"]["u_shared_device_name"] = $metaData->value;
+                }
+
+                if (strpos($metaData->key, 'Existing Shared Mailbox here') !== false) {
+                    $data["insert"]["u_shared_mailbox_additional_information"] = $metaData->value;
+                }
+            }
+
+            if ($accessoryIndexStart > 0) {
+                for ($accessoryIndexStart; $accessoryIndexStart <= $accessoryIndexEnd; $accessoryIndexStart++) {
+                    $accessory .= $item_meta[$accessoryIndexStart]->key . ' ' . $item_meta[$accessoryIndexStart]->value . ',';
+                }
+            }
+
+            $data["insert"]["u_accessories"] = $accessory;
+            $data["insert"]["u_recipient_name"] = $recepientName;
+            $data["insert"]["u_recipient_email"] = $data["insert"]["u_employee_email"];
+
+            $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"]]);
+
+            // echo 'lookup Api Data - '. json_encode($lookupApiData);
+
+            $data["insert"]["u_employee_id"] = $lookupApiData['data']['EmployeeId'];
+            $data["insert"]["u_approver_name"] = $lookupApiData['data']['ManagerFirstName'] . ' ' . $lookupApiData['data']['ManagerLastName'];
+            $data["insert"]["u_approver_email"] = $lookupApiData['data']['ManagerEmailId'];
+
+            $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name();
+            $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            $data["insert"]["u_city"] = $order->get_shipping_city();
+            $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            $data["insert"]["u_country"] = $order->get_shipping_country();
+            $data["insert"]["u_work_notes"] = $order->get_customer_note();
+            $data["insert"]["u_order_total"] = '$' . $order->get_total();
+
+            // if (isset($order->get_shipping_first_name) || isset($order->get_shipping_last_name)) {
+            //     $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name(). ' '. $order->get_shipping_last_name();
+            // }
+
+            // if (isset($order->get_shipping_address_1)) {
+            //     $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            // }
+
+            // if (isset($order->get_shipping_city)) {
+            //     $data["insert"]["u_city"] = $order->get_shipping_city();
+            // }
+
+            // if (isset($order->get_shipping_state)) {
+            //     $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            // }
+
+            // if (isset($order->get_shipping_postcode)) {
+            //     $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            // }
+
+            // if (isset($order->get_shipping_country)) {
+            //     $data["insert"]["u_country"] = $order->get_shipping_country();
+            // }
+
+            $data["insert"]["u_description"] = '';
+
+
+            create_ticket($data);
+
+        } elseif (strpos(strtolower($sku), 'upgrade') !== false) {
+
+            $data["insert"]["import_set_run"] = '';
+            $data["insert"]["template_import_log"] = '';
+            $data["insert"]["u_company"] = 'fraserhealth';
+            $data["insert"]["u_order_number"] = 'wc-' . $item->get_order_id();
+            $data["insert"]["u_service_request_type"] = 'Upgrade Mobile Device';
+
+            $recepientName = $accessory = '';
+            $mobileDeviceIndex = $tcoIndex = $accessoryIndexStart = $accessoryIndexEnd = 0;
+
+            foreach ($item_meta as $index => $metaData) {
+                // echo 'Testing - '. $metaData->key;
+                if ($metaData->key == 'First Name') {
+                    $data["insert"]["u_employee_first_name"] = $metaData->value;
+                    $recepientName = $metaData->value;
+                }
+
+                if ($metaData->key == 'Last Name') {
+                    $data["insert"]["u_employee_last_name"] = $metaData->value;
+                    $recepientName = $recepientName . ' ' . $metaData->value;
+                }
+
+                if ($metaData->key == 'User’s email address') {
+                    $data["insert"]["u_employee_email"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Carrier') {
+                    $data["insert"]["u_wireless_carrier"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'LOS Cost Centre') {
+                    $data["insert"]["u_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Wireless Mobile Number') {
+                    $data["insert"]["u_mobile_number"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Subscription Status') {
+                    $data["insert"]["u_subscription_status"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Service Type') {
+                    $data["insert"]["u_service_type"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Mobile Device Selections') {
+                    $mobileDeviceIndex = $index + 1;
+                    $tcoIndex = $mobileDeviceIndex + 1;
+                }
+
+                if ($mobileDeviceIndex > 0 && $index == $mobileDeviceIndex) {
+                    $deviceAndQtyArray = extractDeviceAndQuantity($metaData->key);
+
+                    $data["insert"]["u_device_model"] = $deviceAndQtyArray['device'];
+                    $data["insert"]["u_product_sku"] = $sku;
+                    $data["insert"]["u_product_quantity"] = $deviceAndQtyArray['qty'];
+                    $data["insert"]["u_price"] = $metaData->value;
+                }
+
+                if ($tcoIndex > 0 && $index == $tcoIndex) {
+                    $data["insert"]["u_annual_tco"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Accessory Selections') {
+                    $accessoryIndexStart = $index + 1;
+                }
+
+                if (preg_match('/_WCPA/', $metaData->key)) {
+                    $accessoryIndexEnd = $index - 1;
+                }
+
+                if ($metaData->key == 'Device Use Case Selections') {
+                    $data["insert"]["u_device_use_case"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Area Code') {
+                    $data["insert"]["u_area_code_requested"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Device Use Case') {
+                //     $data["insert"]["u_device_use_case"] = parseHtmlData($metaData->value);
+                // }
+
+                if (strpos($metaData->key, 'Shared Device Name') !== false) {
+                    $data["insert"]["u_shared_device_name"] = $metaData->value;
+                }
+
+                if (strpos($metaData->key, 'Existing Shared Mailbox here') !== false) {
+                    $data["insert"]["u_shared_mailbox_additional_information"] = $metaData->value;
+                }
+            }
+
+            if ($accessoryIndexStart > 0) {
+                for ($accessoryIndexStart; $accessoryIndexStart <= $accessoryIndexEnd; $accessoryIndexStart++) {
+                    $accessory .= $item_meta[$accessoryIndexStart]->key . ' ' . $item_meta[$accessoryIndexStart]->value . ',';
+                }
+            }
+
+            $data["insert"]["u_accessories"] = $accessory;
+            $data["insert"]["u_recipient_name"] = $recepientName;
+            $data["insert"]["u_recipient_email"] = $data["insert"]["u_employee_email"];
+
+            $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"]]);
+
+            // echo 'lookup Api Data - '. json_encode($lookupApiData);
+
+            $data["insert"]["u_employee_id"] = $lookupApiData['data']['EmployeeId'];
+            $data["insert"]["u_approver_name"] = $lookupApiData['data']['ManagerFirstName'] . ' ' . $lookupApiData['data']['ManagerLastName'];
+            $data["insert"]["u_approver_email"] = $lookupApiData['data']['ManagerEmailId'];
+
+            $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name();
+            $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            $data["insert"]["u_city"] = $order->get_shipping_city();
+            $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            $data["insert"]["u_country"] = $order->get_shipping_country();
+            $data["insert"]["u_work_notes"] = $order->get_customer_note();
+            $data["insert"]["u_order_total"] = '$' . $order->get_total();
+
+            // if (isset($order->get_shipping_first_name) || isset($order->get_shipping_last_name)) {
+            //     $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name(). ' '. $order->get_shipping_last_name();
+            // }
+
+            // if (isset($order->get_shipping_address_1)) {
+            //     $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            // }
+
+            // if (isset($order->get_shipping_city)) {
+            //     $data["insert"]["u_city"] = $order->get_shipping_city();
+            // }
+
+            // if (isset($order->get_shipping_state)) {
+            //     $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            // }
+
+            // if (isset($order->get_shipping_postcode)) {
+            //     $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            // }
+
+            // if (isset($order->get_shipping_country)) {
+            //     $data["insert"]["u_country"] = $order->get_shipping_country();
+            // }
+
+            $data["insert"]["u_description"] = '';
+
+
+            create_ticket($data);
+
+        } elseif (strpos(strtolower($title), 'port') !== false) {
+            $data["insert"]["import_set_run"] = '';
+            $data["insert"]["template_import_log"] = '';
+            $data["insert"]["u_company"] = 'fraserhealth';
+            $data["insert"]["u_order_number"] = 'wc-' . $item->get_order_id();
+            $data["insert"]["u_service_request_type"] = 'Port to a New Carrier';
+
+            $recepientName = $accessory = '';
+            $mobileDeviceIndex = $tcoIndex = $accessoryIndexStart = $accessoryIndexEnd = 0;
+
+            foreach ($item_meta as $index => $metaData) {
+                // echo 'Testing - '. $metaData->key;
+                if ($metaData->key == 'First Name') {
+                    $data["insert"]["u_employee_first_name"] = $metaData->value;
+                    $recepientName = $metaData->value;
+                }
+
+                if ($metaData->key == 'Last Name') {
+                    $data["insert"]["u_employee_last_name"] = $metaData->value;
+                    $recepientName = $recepientName . ' ' . $metaData->value;
+                }
+
+                if ($metaData->key == 'User’s email address') {
+                    $data["insert"]["u_employee_email"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Carrier') {
+                    $data["insert"]["u_wireless_carrier"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'LOS Cost Centre') {
+                    $data["insert"]["u_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Wireless Mobile Number') {
+                    $data["insert"]["u_mobile_number"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Subscription Status') {
+                    $data["insert"]["u_subscription_status"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Service Type') {
+                    $data["insert"]["u_service_type"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Corporate Approved Wireless Carrier') {
+                //     $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                // }
+
+                if ($metaData->key == 'Mobile Device Selections') {
+                    $mobileDeviceIndex = $index + 1;
+                    $tcoIndex = $mobileDeviceIndex + 1;
+                }
+
+                if ($mobileDeviceIndex > 0 && $index == $mobileDeviceIndex) {
+                    $deviceAndQtyArray = extractDeviceAndQuantity($metaData->key);
+
+                    $data["insert"]["u_device_model"] = $deviceAndQtyArray['device'];
+                    $data["insert"]["u_product_sku"] = $sku;
+                    $data["insert"]["u_product_quantity"] = $deviceAndQtyArray['qty'];
+                    $data["insert"]["u_price"] = $metaData->value;
+                }
+
+                if ($tcoIndex > 0 && $index == $tcoIndex) {
+                    $data["insert"]["u_annual_tco"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Accessory Selections') {
+                    $accessoryIndexStart = $index + 1;
+                }
+
+                if (preg_match('/_WCPA/', $metaData->key)) {
+                    $accessoryIndexEnd = $index - 1;
+                }
+
+                if ($metaData->key == 'Device Use Case Selections') {
+                    $data["insert"]["u_device_use_case"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Area Code') {
+                    $data["insert"]["u_area_code_requested"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Device Use Case') {
+                //     $data["insert"]["u_device_use_case"] = parseHtmlData($metaData->value);
+                // }
+
+                if (strpos($metaData->key, 'Shared Device Name') !== false) {
+                    $data["insert"]["u_shared_device_name"] = $metaData->value;
+                }
+
+                if (strpos($metaData->key, 'Existing Shared Mailbox here') !== false) {
+                    $data["insert"]["u_shared_mailbox_additional_information"] = $metaData->value;
+                }
+            }
+
+            if ($accessoryIndexStart > 0) {
+                for ($accessoryIndexStart; $accessoryIndexStart <= $accessoryIndexEnd; $accessoryIndexStart++) {
+                    $accessory .= $item_meta[$accessoryIndexStart]->key . ' ' . $item_meta[$accessoryIndexStart]->value . ',';
+                }
+            }
+
+            $data["insert"]["u_accessories"] = $accessory;
+            $data["insert"]["u_recipient_name"] = $recepientName;
+            $data["insert"]["u_recipient_email"] = $data["insert"]["u_employee_email"];
+
+            $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"]]);
+
+            // echo 'lookup Api Data - '. json_encode($lookupApiData);
+
+            $data["insert"]["u_employee_id"] = $lookupApiData['data']['EmployeeId'];
+            $data["insert"]["u_approver_name"] = $lookupApiData['data']['ManagerFirstName'] . ' ' . $lookupApiData['data']['ManagerLastName'];
+            $data["insert"]["u_approver_email"] = $lookupApiData['data']['ManagerEmailId'];
+
+            $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name();
+            $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            $data["insert"]["u_city"] = $order->get_shipping_city();
+            $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            $data["insert"]["u_country"] = $order->get_shipping_country();
+            $data["insert"]["u_work_notes"] = $order->get_customer_note();
+            $data["insert"]["u_order_total"] = '$' . $order->get_total();
+
+            // if (isset($order->get_shipping_first_name) || isset($order->get_shipping_last_name)) {
+            //     $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name(). ' '. $order->get_shipping_last_name();
+            // }
+
+            // if (isset($order->get_shipping_address_1)) {
+            //     $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            // }
+
+            // if (isset($order->get_shipping_city)) {
+            //     $data["insert"]["u_city"] = $order->get_shipping_city();
+            // }
+
+            // if (isset($order->get_shipping_state)) {
+            //     $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            // }
+
+            // if (isset($order->get_shipping_postcode)) {
+            //     $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            // }
+
+            // if (isset($order->get_shipping_country)) {
+            //     $data["insert"]["u_country"] = $order->get_shipping_country();
+            // }
+
+            $data["insert"]["u_description"] = '';
+
+
+            create_ticket($data);
+
+        } elseif ($sku == 'accessories') {
+            $data["insert"]["import_set_run"] = '';
+            $data["insert"]["template_import_log"] = '';
+            $data["insert"]["u_company"] = 'fraserhealth';
+            $data["insert"]["u_order_number"] = 'wc-' . $item->get_order_id();
+            $data["insert"]["u_service_request_type"] = 'Order Accessories Only';
+
+            $recepientName = $accessory = '';
+            $mobileDeviceIndex = $tcoIndex = $accessoryIndexStart = $accessoryIndexEnd = 0;
+
+            foreach ($item_meta as $index => $metaData) {
+                // echo 'Testing - '. $metaData->key;
+                if ($metaData->key == 'First Name') {
+                    $data["insert"]["u_employee_first_name"] = $metaData->value;
+                    $recepientName = $metaData->value;
+                }
+
+                if ($metaData->key == 'Last Name') {
+                    $data["insert"]["u_employee_last_name"] = $metaData->value;
+                    $recepientName = $recepientName . ' ' . $metaData->value;
+                }
+
+                if ($metaData->key == 'User’s email address') {
+                    $data["insert"]["u_employee_email"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Carrier') {
+                    $data["insert"]["u_wireless_carrier"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Wireless Mobile Number') {
+                    $data["insert"]["u_mobile_number"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Subscription Status') {
+                    $data["insert"]["u_subscription_status"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Service Type') {
+                    $data["insert"]["u_service_type"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'LOS Cost Centre') {
+                    $data["insert"]["u_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Mobile Device Selections') {
+                //     $mobileDeviceIndex = $index + 1;
+                //     $tcoIndex = $mobileDeviceIndex + 1;
+                // }
+
+                // if ($mobileDeviceIndex > 0 && $index == $mobileDeviceIndex) {
+                //     $deviceAndQtyArray = extractDeviceAndQuantity($metaData->key);
+
+                //     $data["insert"]["u_device_model"] = $deviceAndQtyArray['device'];
+                //     $data["insert"]["u_product_sku"] = $sku;
+                //     $data["insert"]["u_product_quantity"] = $deviceAndQtyArray['qty'];
+                //     $data["insert"]["u_price"] = $metaData->value;
+                // }
+
+                // if ($tcoIndex > 0 && $index == $tcoIndex) {
+                //     $data["insert"]["u_annual_tco"] = $metaData->value;
+                // }
+
+                if ($metaData->key == 'Accessory Selections') {
+                    $accessoryIndexStart = $index + 1;
+                    $accessoryIndexEnd = count($item_meta);
+                    $data["insert"]["u_product_sku"] = $sku;
+                }
+
+                // if (preg_match('/_WCPA/', $metaData->key)) {
+                //     $accessoryIndexEnd = $index - 1;
+                // }
+
+                if ($metaData->key == 'Device Use Case Selections') {
+                    $data["insert"]["u_device_use_case"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Area Code') {
+                    $data["insert"]["u_area_code_requested"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Device Use Case') {
+                //     $data["insert"]["u_device_use_case"] = parseHtmlData($metaData->value);
+                // }
+
+                if (strpos($metaData->key, 'Shared Device Name') !== false) {
+                    $data["insert"]["u_shared_device_name"] = $metaData->value;
+                }
+
+                if (strpos($metaData->key, 'Existing Shared Mailbox here') !== false) {
+                    $data["insert"]["u_shared_mailbox_additional_information"] = $metaData->value;
+                }
+            }
+
+            if ($accessoryIndexStart > 0) {
+                for ($accessoryIndexStart; $accessoryIndexStart <= $accessoryIndexEnd; $accessoryIndexStart++) {
+                    $accessory .= $item_meta[$accessoryIndexStart]->key . ' ' . $item_meta[$accessoryIndexStart]->value . ',';
+                }
+            }
+
+            $data["insert"]["u_accessories"] = $accessory;
+            $data["insert"]["u_recipient_name"] = $recepientName;
+            $data["insert"]["u_recipient_email"] = $data["insert"]["u_employee_email"];
+
+            $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"]]);
+
+            // echo 'lookup Api Data - '. json_encode($lookupApiData);
+
+            $data["insert"]["u_employee_id"] = $lookupApiData['data']['EmployeeId'];
+            $data["insert"]["u_approver_name"] = $lookupApiData['data']['ManagerFirstName'] . ' ' . $lookupApiData['data']['ManagerLastName'];
+            $data["insert"]["u_approver_email"] = $lookupApiData['data']['ManagerEmailId'];
+
+            $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name();
+            $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            $data["insert"]["u_city"] = $order->get_shipping_city();
+            $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            $data["insert"]["u_country"] = $order->get_shipping_country();
+            $data["insert"]["u_work_notes"] = $order->get_customer_note();
+            $data["insert"]["u_order_total"] = '$' . $order->get_total();
+
+            // if (isset($order->get_shipping_first_name) || isset($order->get_shipping_last_name)) {
+            //     $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name(). ' '. $order->get_shipping_last_name();
+            // }
+
+            // if (isset($order->get_shipping_address_1)) {
+            //     $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            // }
+
+            // if (isset($order->get_shipping_city)) {
+            //     $data["insert"]["u_city"] = $order->get_shipping_city();
+            // }
+
+            // if (isset($order->get_shipping_state)) {
+            //     $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            // }
+
+            // if (isset($order->get_shipping_postcode)) {
+            //     $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            // }
+
+            // if (isset($order->get_shipping_country)) {
+            //     $data["insert"]["u_country"] = $order->get_shipping_country();
+            // }
+
+            $data["insert"]["u_description"] = '';
+
+
+            create_ticket($data);
+        } elseif (strpos(strtolower($sku), 'personal') !== false) {
+            $data["insert"]["import_set_run"] = '';
+            $data["insert"]["template_import_log"] = '';
+            $data["insert"]["u_company"] = 'fraserhealth';
+            $data["insert"]["u_order_number"] = 'wc-' . $item->get_order_id();
+            $data["insert"]["u_service_request_type"] = 'Transfer Personal Number to Corporate Account';
+
+            $recepientName = $accessory = '';
+            $mobileDeviceIndex = $tcoIndex = $accessoryIndexStart = $accessoryIndexEnd = 0;
+
+            foreach ($item_meta as $index => $metaData) {
+                // echo 'Testing - '. $metaData->key;
+                if ($metaData->key == 'First Name') {
+                    $data["insert"]["u_employee_first_name"] = $metaData->value;
+                    $recepientName = $metaData->value;
+                }
+
+                if ($metaData->key == 'Last Name') {
+                    $data["insert"]["u_employee_last_name"] = $metaData->value;
+                    $recepientName = $recepientName . ' ' . $metaData->value;
+                }
+
+                if ($metaData->key == 'User’s email address') {
+                    $data["insert"]["u_employee_email"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Carrier') {
+                    $data["insert"]["u_wireless_carrier"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'LOS Cost Centre') {
+                    $data["insert"]["u_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Cost Center') {
+                    $data["insert"]["u_billable_cost_center"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Mobile Device Selections') {
+                    $mobileDeviceIndex = $index + 1;
+                    $tcoIndex = $mobileDeviceIndex + 1;
+                }
+
+                if ($mobileDeviceIndex > 0 && $index == $mobileDeviceIndex) {
+                    $deviceAndQtyArray = extractDeviceAndQuantity($metaData->key);
+
+                    $data["insert"]["u_device_model"] = $deviceAndQtyArray['device'];
+                    $data["insert"]["u_product_sku"] = $sku;
+                    $data["insert"]["u_product_quantity"] = $deviceAndQtyArray['qty'];
+                    $data["insert"]["u_price"] = $metaData->value;
+                }
+
+                if ($tcoIndex > 0 && $index == $tcoIndex) {
+                    $data["insert"]["u_annual_tco"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Accessory Selections') {
+                    $accessoryIndexStart = $index + 1;
+                }
+
+                if (preg_match('/_WCPA/', $metaData->key)) {
+                    $accessoryIndexEnd = $index - 1;
+                }
+
+                if ($metaData->key == 'Device Use Case Selections') {
+                    $data["insert"]["u_device_use_case"] = $metaData->value;
+                }
+
+                if ($metaData->key == 'Area Code') {
+                    $data["insert"]["u_area_code_requested"] = $metaData->value;
+                }
+
+                // if ($metaData->key == 'Device Use Case') {
+                //     $data["insert"]["u_device_use_case"] = parseHtmlData($metaData->value);
+                // }
+
+                if (strpos($metaData->key, 'Shared Device Name') !== false) {
+                    $data["insert"]["u_shared_device_name"] = $metaData->value;
+                }
+
+                if (strpos($metaData->key, 'Existing Shared Mailbox here') !== false) {
+                    $data["insert"]["u_shared_mailbox_additional_information"] = $metaData->value;
+                }
+            }
+
+            if ($accessoryIndexStart > 0) {
+                for ($accessoryIndexStart; $accessoryIndexStart <= $accessoryIndexEnd; $accessoryIndexStart++) {
+                    $accessory .= $item_meta[$accessoryIndexStart]->key . ' ' . $item_meta[$accessoryIndexStart]->value . ',';
+                }
+            }
+
+            $data["insert"]["u_accessories"] = $accessory;
+            $data["insert"]["u_recipient_name"] = $recepientName;
+            $data["insert"]["u_recipient_email"] = $data["insert"]["u_employee_email"];
+
+            $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"]]);
+
+            // echo 'lookup Api Data - '. json_encode($lookupApiData);
+
+            $data["insert"]["u_employee_id"] = $lookupApiData['data']['EmployeeId'];
+            $data["insert"]["u_approver_name"] = $lookupApiData['data']['ManagerFirstName'] . ' ' . $lookupApiData['data']['ManagerLastName'];
+            $data["insert"]["u_approver_email"] = $lookupApiData['data']['ManagerEmailId'];
+
+            $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name();
+            $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            $data["insert"]["u_city"] = $order->get_shipping_city();
+            $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            $data["insert"]["u_country"] = $order->get_shipping_country();
+            $data["insert"]["u_work_notes"] = $order->get_customer_note();
+            $data["insert"]["u_order_total"] = '$' . $order->get_total();
+
+            // if (isset($order->get_shipping_first_name) || isset($order->get_shipping_last_name)) {
+            //     $data["insert"]["u_ship_to_name"] = $order->get_shipping_first_name(). ' '. $order->get_shipping_last_name();
+            // }
+
+            // if (isset($order->get_shipping_address_1)) {
+            //     $data["insert"]["u_shipping_address"] = $order->get_shipping_address_1();
+            // }
+
+            // if (isset($order->get_shipping_city)) {
+            //     $data["insert"]["u_city"] = $order->get_shipping_city();
+            // }
+
+            // if (isset($order->get_shipping_state)) {
+            //     $data["insert"]["u_state_province"] = $order->get_shipping_state();
+            // }
+
+            // if (isset($order->get_shipping_postcode)) {
+            //     $data["insert"]["u_postal_code"] = $order->get_shipping_postcode();
+            // }
+
+            // if (isset($order->get_shipping_country)) {
+            //     $data["insert"]["u_country"] = $order->get_shipping_country();
+            // }
+
+            $data["insert"]["u_description"] = '';
+
+
+            create_ticket($data);
+        } else {
+            // $device_owner_information_section = get_field('device_owner_information_section', $product_id)[0];
+
+            // if ($device_owner_information_section == 'yes') {
+            // }
+        }
+
+        // echo '<pre>';
+        // // echo $sku;
+        // // print_r($order);
+        // echo json_encode(get_class_methods($order));
+        // echo '<pre>';
+    }
+}
+
+function create_ticket($data): void
+{
+    $serviceNowApiUrl = 'https://ovation-api-management.azure-api.net/now/stratix/insert';
+    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 3df49be61cdf4b8f9d9b8da32fc31051'];
+
+    // echo '<pre>';
+    // // echo $sku;
+    // echo json_encode($data);
+    // echo '<pre>';
+
+    create_log('Service Now Log Start For Order Id - ' . $data["insert"]["u_order_number"]);
+    create_log('Post Data - ' . json_encode($data));
+
+    $response = callApi('POST', $serviceNowApiUrl, $header, $data);
+    
+    create_log('Service Now Api Response - '. json_encode($response));
+
+}
+
+function create_log($message)
+{
+    $log_file = CUSTOM_LOG_FILE;
+
+    if (!is_dir(dirname($log_file))) {
+        mkdir(dirname($log_file), 0755, true);
+    }
+
+    $timestamp = date('Y-m-d H:i:s');
+    $log_message = "[$timestamp] : $message\n";
+
+    if (file_put_contents($log_file, $log_message, FILE_APPEND | LOCK_EX) === false) {
+        error_log("Custom log error: Could not write to $log_file");
+    }
+}
+
+function extractDeviceAndQuantity($inputString): array|null
+{
+    $mobileDeviceArray = explode(' (QTY -', $inputString);
+
+    if (is_array($mobileDeviceArray) && !empty($mobileDeviceArray)) {
+        $mobileDevice = $mobileDeviceArray[0];
+        $deviceQty = str_replace(')', '', $mobileDeviceArray[1]);
+        $data = [
+            'device' => $mobileDevice,
+            'qty' => $deviceQty
+        ];
+        return $data;
+    } else {
+        // Return null or a default value if no match is found.
+        return null;
+    }
+}
+
+function parseHtmlData($data)
+{
+    // 1. Remove HTML tags and decode HTML entities.
+    $text = strip_tags($data);
+    $text = html_entity_decode($text);
+
+    // 2. Replace newline characters with spaces (or whatever you prefer).
+    $text = str_replace("\n", " ", $text);
+
+    $text = str_replace("&nbsp;", "", $text);
+
+    $text = str_replace("/", "", $text);
+
+    // 3. Clean up extra whitespace.
+    $text = preg_replace('/\s+/', ' ', trim($text));
+
+    return $text; // Output the parsed string.
+}
+
+?>

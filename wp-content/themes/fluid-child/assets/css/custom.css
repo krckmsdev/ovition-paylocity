@@ -1,0 +1,1190 @@
+/* .wc-block-components-totals-shipping-address-summary {
+    display: none !important;
+} */
+
+
+.upgrade-dev-info-popup {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+.upgrade-dev-info-popup .infoinnerdiv {
+    width: 48%;
+}
+.upgrade-ctn-btn {
+    text-align: center;
+    padding: 10px 0 0;
+}
+.upgrade-ctn-btn a {
+    background: #3a3a3a;
+    color: #fff;
+    padding: 11px 25px;
+    font-weight: 400;
+    border-radius: 8px;
+    margin-top: 10px;
+    display: inline-block;
+}
+.upgrade-device-content h6 {
+    text-align: center;
+    color: #005293;
+    padding: 13px 0;
+    margin: 0;
+}
+.upgrade-device-phn-carrier-inner {
+    padding: 0 17% 17px;
+}
+.upgrade-device-phn-carrier-inner select {
+    width: 100%;
+    margin: 0 0 15px;
+    border: 1px solid #e5e5e5;
+    color: #666;
+    padding: 12px;
+}
+.upgrade-device-popup .custom-modal-inner {
+    width: 730px;
+}
+.port-personal-popup .custom-modal-inner {
+    width: 730px;
+}
+
+button.el-button.fs_create_ticket_btn {
+  display: none !important;
+}
+
+.fs_ticket_refresh_btn,.fs_close_ticket,.fs_ticket_response{
+display: none !important;
+}
+
+.wc-block-components-totals-shipping-panel.wc-block-components-panel {
+    display: none;
+}
+
+.quantity.edgtf-quantity-buttons {
+  display: none!important;
+}
+
+.showUpgradeRequest,.showUpgradeRequest2 {
+	
+	color: red!important;
+    font-weight: bold!important;
+	font-size: 15px!important;align-content
+}
+
+
+.price_heading h6 {
+    color: #000;
+    font-size: 16px;
+    padding: 0 0 11px;
+    margin: 0;
+    font-weight: 500;
+    border-bottom: 1px solid #ccc;
+}
+
+.product-pricing-details-custom-new {
+    margin-bottom: 20px;
+    text-align: left;
+}
+.product-pricing-details-custom-new table td, .product-pricing-details-custom-new table th{text-align:left; font-size:14px;}
+.product-pricing-details-custom-new table {
+    border-collapse: inherit;
+}	
+
+
+.edgtf-woo-single-page .edgtf-single-product-summary .price  {
+    display: none !important;
+}
+.product-quentaty-new, .acc_qty,.device_qty {
+    background: #ebebeb;
+    border: none;
+    padding: 8px;
+    text-align: center;
+}
+
+
+/* Set the width of the Chosen container */
+.chosen-container {
+    width: 100% !important; /* Makes it responsive */
+}
+
+/* Set a specific width for the Chosen dropdown */
+.chosen-container-single .chosen-drop {
+    width: 100% !important; /* Adjust width as needed */
+}
+
+
+
+/* Optionally, adjust the width of the search input box inside the Chosen dropdown */
+.chosen-container .chosen-search input {
+    width: 100% !important; /* Make the input box take full width */
+}
+
+/* Adjust width of the options dropdown */
+.chosen-container .chosen-results {
+    width: 100% !important; /* Ensure the options dropdown is the same width */
+}
+
+
+
+
+
+
+.mobile-device .device-check {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 12px;
+}
+.mobile-device .device-check label.dev-name {
+    background: #fff;
+    width: 410px;
+    padding: 10px;
+}
+.mobile-device .device-check span.dev-price {
+    width: 60px;
+    background: #fff;
+    padding: 10px 7px;
+    text-align: center;
+    font-weight: 500;
+    color: #000;
+}
+.edgtf-woocommerce-columns-4 .edgtf-pl-main-holder>.products>.product{
+width:20% !important;
+clear:none !important;
+}
+
+
+
+.edgtf-header-standard .edgtf-page-header .edgtf-logo-wrapper a {
+    max-height: inherit;
+    height: 54px !important;
+    width: auto;
+}
+
+.carrier select {
+    padding: 8px 15px;
+    margin: 0 0 20px;
+    border: 1px solid #ddd8d8;
+    color: #979696;
+}
+.carrier {
+    float: right;
+    margin-top: 15px;
+}
+.edgtf-woocommerce-page .woocommerce-result-count {
+    padding-top: 17px;
+}
+
+.edgtf-product-list-categories {
+    display: none !important;
+}
+
+.edgtf-page-header .edgtf-vertical-align-containers {
+    padding: 0px !important;
+}
+.edgtf-container-inner {
+    width: 100% !important;
+}
+.edgtf-content .edgtf-content-inner > .edgtf-container > .edgtf-container-inner {
+    padding-top: 0 !important;
+}
+
+.edgtf-title-subtitle-holder-inner h1 {
+    font-size: 30px;
+    margin: 0;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.edgtf-logo-wrapper a {
+    height: auto !important;
+    width: 200px;
+}
+.accordion_head {
+    padding: 11px;
+    border: 1px solid #dfdfdf;
+    position: relative;
+}
+.accordion_head span {
+    position: absolute;
+    right: 14px;
+    font-size: 26px;
+}
+.accordion_body,.accordion_body_{
+    background: #f3f1f1;
+    padding: 15px;
+}
+.accordion_container {
+    margin-bottom: 20px;
+}
+.accordion_body input[type=text] {
+    background: #fff !important;
+}
+.customselect {
+    padding: 11px;
+    background: #fff;
+    border: 1px solid #ccc;
+    font-weight: 300;
+    color: #7e7e7e;
+    margin: 0 8px 15px 35px;
+    width : 300px;
+}
+.woocommerce-tabs.wc-tabs-wrapper {
+    display: none !important;
+}
+.edgtf-container-inner{width:100%;}
+li.woocommerce-MyAccount-navigation-link.woocommerce-MyAccount-navigation-link--downloads {
+    display: none;
+}
+.callToActions {
+    text-align: center;
+    margin-top: 50px;
+}
+
+p.edgtf-iwt-title a span {
+    color: #000;
+}
+.accountServices li {
+  float: left;
+  width: 18%;
+  list-style-type: none;
+  text-align: center;
+  min-height: 140px;
+  padding: 14px 0;
+}
+.accountServices h2 {text-align:center;}
+.edgtf-woocommerce-page.woocommerce-account .woocommerce-MyAccount-navigation ul li {
+  padding: 5px 10px!important;
+}
+.is-active {
+  background: #eee;
+  border-bottom: 2px solid #005293;
+}
+.bannerSection {
+		height: 150px;
+    display: flex;
+    align-items: center;
+}
+.bannerSection h1 {
+    width: 100%;
+    text-align: center;
+}
+.welcomeSection span {color:#333;font-weight:500;}
+.accSubInfo {display:flex; justify-content: space-between; margin-bottom:20px;}
+.accSubInfo .inFo {width:45%; border:1px solid #ccc; padding:20px;}
+.accSubInfo .inFo h4 {margin:0; text-align:center; font-weight:500}
+.accSubInfo .inFo li {
+	list-style-type: none;
+  font-size: 16px;
+  color: #000;
+  line-height: 34px;}
+.accSubInfo .inFo li span {font-weight:500;}
+.clearfix {clear:both;}
+.inFoContent img {
+  width:20%;
+  margin:22px 2% 0 0;
+	float:left
+}
+.inFoContent ul{ float:left; width:78%}
+.navContentWrap h2 {font-size:30px;}
+.navContentWrap .woocommerce-MyAccount-navigation{ width: 20%!important; }
+.navContentWrap .woocommerce-MyAccount-content{ width: 80%!important; }
+.chatWithUs {background:#fff!important; border:1px solid #ccc!important; color:#005293!important; margin-left:10px!important;}
+.emailUs {background:#fff!important; border:1px solid #ccc!important; color:#005293!important; margin-left:10px!important;}
+
+.edgtf-logo-wrapper a img {height:auto!important;}
+.edgtf-logo-wrapper a img.edgtf-normal-logo {
+  /* width: 200px; */
+  width: 115px;
+}
+.edgtf-page-header .edgtf-sticky-header {
+  height: 83px;
+}
+.edgtf-page-header .edgtf-sticky-header .edgtf-normal-logo {
+  /* width: 170px; */
+  width: 95px
+}
+
+@media screen and (max-width: 1200px) {
+			.navContentWrap .woocommerce-MyAccount-navigation{ width:25%!important; }
+.navContentWrap .woocommerce-MyAccount-content{ width: 75%!important; }
+}
+
+@media screen and (max-width:1030px) {
+	.bannerSection h1 {
+	    font-size: 36px!important;
+    }
+	.accSubInfo {
+		display: block;
+	}
+	.accSubInfo .inFo {
+        width: auto !important;
+        border: 1px solid #ccc;
+        padding: 20px;
+        margin-bottom:20px;
+    }
+	.navContentWrap h2 {
+        font-size: 32px;
+    }
+	.navContentWrap .woocommerce-MyAccount-navigation{ width:100%!important; }
+    .navContentWrap .woocommerce-MyAccount-content{ width: 100%!important; }
+}
+
+
+
+@media screen and (max-width: 767px) {
+
+.accountServices li {
+  float: left;
+	width: 50%;
+}
+.accSubInfo {
+  display: block;
+}
+.accSubInfo .inFo {
+width: auto !important;
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-bottom: 20px;
+}
+	.accSubInfo .inFo li {
+  list-style-type: none;
+  font-size: 16px;
+  color: #000;
+  line-height: 30px;
+}
+	.inFoContent {
+  display: block;
+		text-align:center;
+}
+	.inFoContent ul {text-align:left; float:none;}
+	.inFoContent img {
+  margin:22px auto 0;
+	float: none;
+}
+
+	.welcomeSection {
+  font-size: 20px;
+}
+	.navContentWrap h2 {font-size:24px;}
+	.accSubInfo .inFo h4 {font-size:20px;}
+	.edgtf-woocommerce-page.woocommerce-account .woocommerce-MyAccount-navigation ul li a {
+  font-size: 14px;
+  font-weight: 400;
+}
+}
+@media screen and (max-width: 480px) {
+		.bannerSection h1 {
+			font-size: 20px!important;
+	}
+	.woocommerce-page .edgtf-content a.added_to_cart, .woocommerce-page .edgtf-content a.button, .woocommerce-page .edgtf-content button[type="submit"], .woocommerce-page .edgtf-content input[type="submit"], div.woocommerce a.added_to_cart, div.woocommerce a.button, div.woocommerce button[type="submit"], div.woocommerce input[type="submit"] {
+    height: 28px;
+    line-height: 24px;
+    padding: 0 5px;
+  }
+	.chatWithUs, .emailUs {margin-left:0!important;}
+}
+.fs_create_ticket{
+    display:none;
+}
+
+.elegible_to_upgrade_lost_device {
+  display:none !important;
+} 
+
+.page-id-9 .wc-block-cart__submit-container a {
+  background: #005293;
+  padding: 12px 10px;
+  border-radius: 48px;
+  color: #fff;
+}
+/*Added to Cart*/
+a.added_to_cart.wc-forward:hover {
+  border-bottom: 2px solid #000;
+  padding: 0;
+  border-radius: 0;
+}
+a.added_to_cart.wc-forward {
+  background-color: transparent !important;
+  color: #000 !important;
+  padding: 0 !important;
+  margin-left: 20px !important;
+}
+/*Added to Cart*/
+button.wc-block-components-checkout-place-order-button{
+background: #005293;
+padding: 12px 10px;
+border-radius: 48px;
+color: #fff;
+}
+
+.updnextbutton {
+    background-color: #000000; 
+    color: white; 
+    padding: 10px 20px;   
+    border: none;
+    border-radius: 30px;  
+    cursor: pointer;
+    font-size: 16px;
+    height: 38px;
+        line-height: 38px;
+        padding: 0 24px;
+}
+
+span.wc-block-checkout__shipping-option--free {
+  display: none;
+}
+.wc-block-components-totals-shipping .wc-block-components-totals-item__value {
+  display: none;
+}
+span.wc-block-components-shipping-rates-control__package__description--free {
+  display: none;
+}
+.wc-block-checkout__use-address-for-billing{
+  display: none;
+}
+
+.custom-modal-inner .close-btn {
+  position: absolute;
+  right: 20px;
+  top: 9px;
+  font-family: arial;
+  background: #000;
+  padding: 0 7px;
+  color: #fff;
+cursor: pointer;
+}
+
+/* .new-device-popup.custom-modal-main {
+ opacity: 0;
+} */
+.custom-modal-main.modal-open {
+  position: fixed;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  background: rgba(0,0,0,0.7);
+}
+.custom-modal-inner {
+  background: #fff;
+  padding: 35px;
+  width: 600px;
+  margin: 10% auto;
+  font-size: 16px;
+  position: relative;
+}
+.custom-modal-inner h3 {
+  font-size: 20px;
+  text-align: center;
+  padding: 0 !important;
+  margin: 0;
+}
+
+.wc-block-cart-item__product ul.wc-block-components-product-details li {
+  text-align: left;
+  font-size: 13px;
+  padding: 0 0 3px;
+}
+
+.wc-block-components-sidebar-layout .wc-block-components-main {
+
+  padding-right: 2% !important;
+  width: 60% !important;
+}
+.wc-block-components-sidebar {
+  
+  width: 40% !important;
+}
+.edgtf-woocommerce-page .woocommerce-error, .edgtf-woocommerce-page .woocommerce-info, .edgtf-woocommerce-page .woocommerce-message {
+ 
+  padding: 10px;
+margin: 0 0 10px;
+line-height: 26px;
+}
+.woocommerce-table--order-details ul.wc-item-meta li strong {
+  width: 304px;
+}
+.woocommerce-table--order-details ul.wc-item-meta li p {
+  padding: 0;
+  margin: 0;
+}
+.woocommerce-table--order-details .wc-item-meta li {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.woocommerce-table--order-details ul.wc-item-meta li {
+  align-items: center;
+  padding: 4px 0;
+}
+
+
+
+
+.edgtf-title-image {
+  height: 97px;
+}
+.edgtf-title-image img {
+  height: 95px;
+}
+.edgtf-title-subtitle-holder-inner h1 {
+  font-size: 28px;
+  margin: 0;
+}
+.edgtf-content .edgtf-content-inner > .edgtf-container > .edgtf-container-inner {
+  padding-top: 0;
+}
+.accSubInfo .inFo {
+  width: 100%;
+  padding: 14px;
+ 
+}
+.accSubInfo .inFo li {
+  font-size: 13px;
+  line-height: 20px;
+}
+.inFoContent img {
+  width: 14%;
+  margin: 14px 3% 0 0;
+  float: left;
+}
+.inFoContent ul {
+  margin-bottom: 0;
+}
+.accSubInfo .inFo h4 {
+  font-size: 19px;
+}
+.accSubInfo .inFo ul {
+  margin-top: 10px;
+}
+.navContentWrap h2 {
+  font-size: 24px;
+  margin-top: 0;
+}
+.welcomeSection {
+  font-size: 15px;
+  padding: 5px 0;
+  
+}
+/*
+*
+*/
+.woocommerce-checkout-payment .payment_methods{
+	display:none;
+}
+.role_credit_card_user .woocommerce-checkout-payment .payment_methods{
+	display:block;
+}
+.woocommerce-checkout-payment .form-row.place-order {
+    width: 100% !important;
+}
+.woocommerce-billing-fields{
+	display:none;
+}
+.role_credit_card_user .woocommerce-billing-fields{
+	display:block;
+}
+#ship-to-different-address-checkbox{
+	display:none;
+}
+.woocommerce-checkout option[value=add_address] {
+    display: none;
+}
+.wc-block-components-totals-shipping__change-address__link{
+  display: none;
+}
+select#thwma-shipping-alt {
+    padding: 10px 12px;
+    width: 100%;
+    margin-bottom: 15px;
+    border-radius: 0;
+    border: 1px solid #e5e5e5;
+    color: #686868;
+}
+.woocommerce-checkout h3#ship-to-different-address {
+    font-size: 22px;
+}
+.woocommerce-checkout h3#order_review_heading {
+    font-size: 22px;
+}
+.woocommerce-checkout .form-row.place-order button {
+    padding-left: 55px;
+    padding-right: 55px;
+    background: #005293;
+    color: #fff;
+}
+.woocommerce-checkout .form-row.place-order {
+    text-align: center;
+}
+abbr {
+    text-decoration: none;
+	color:red;
+}
+.woocommerce-checkout p#shipping_country_field, .woocommerce-checkout p#shipping_state_field {
+    margin-bottom: 20px;
+}
+/*
+*Loader Css
+*/
+span.fluid-loader-container .fluid-loader {
+    width: 11px;
+    margin-left: 25px;
+}
+span.fluid-loader-container {
+    font-size: 14px;
+	position: relative;
+}
+/*
+ *
+ */
+ .DeviceSelected, .TotalOwnershipPrice,.TotalAccessoriesPrice{
+	display:flex;
+	width:100%;
+}
+.DeviceSelected label,.DeviceSelected span, .TotalOwnershipPrice label,.TotalAccessoriesPrice label,.TotalOwnershipPrice span, .TotalAccessoriesPrice span{
+	width:50%;
+}
+.DeviceSelected span, .TotalOwnershipPrice span,.TotalAccessoriesPrice span{
+	font-weight:600;
+	color:#000;
+	text-align:right;
+}
+.woocommerce-error{
+	color:red;
+}
+.edgtf-woo-single-page p.price {
+    display: none !important;
+}
+span.dev-qty {
+    width: 100px;
+    padding: 8px;
+}
+.acc_qty {
+    width: 100%;
+}
+button.show-password-input {
+  position: absolute;
+  right: 9px;
+  top: -11px;
+  width: 20px !important;
+  max-width: 29px;
+  height: 30px;
+  font-size: 20px;
+  border: none;
+  background: none;
+  
+}
+span.password-input {
+  position: relative;
+}
+button.show-password-input:after {
+  font: normal normal normal 14px / 1 FontAwesome;
+  content: "\f070";
+}
+button.show-password-input.display-password:after{
+  font: normal normal normal 14px / 1 FontAwesome;
+    content: "\f06e";
+}
+.alert-warning {
+    color: red;
+    padding: 15px;
+    text-align: left;
+}
+
+
+.mobileDevicesWrapper table td, .mobileDevicesWrapper table th {
+  text-align: left;
+}
+
+.mobileDevicesWrapper table tr {
+  border: none;
+}
+tr.device-check td {
+  text-align: left;
+}
+tr.device-check {
+  border: none;
+}
+
+.wc-block-components-quantity-selector {
+  display: none !important;
+}
+
+div.frm_error {
+  color: red !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.myrequests-table-header {
+  padding: 14px;
+  background: #f3f3f3;
+  width: 97% !important;
+  border-radius: 7px;
+  margin-bottom: 26px !important;
+}
+.myrequests-table-header select.tagFilter {
+  width: 152px;
+  background: #fff;
+  padding: 8px;
+  margin: 0 0 0 9px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-family: Poppins, sans-serif;
+  color: #666;
+}
+
+.myrequests-table-header select.staffFilter, .myrequests-table-header select.statusFilter,.myrequests-table-header .dt-length select.dt-input{
+  background: #fff;
+  padding: 8px;
+  margin: 0 0 0 9px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-family: Poppins, sans-serif;
+  color: #666;
+}
+
+.myrequests-table-header #dt-search-0 {
+  background: #fff !important;
+  border: 1px solid #ccc !important;
+  padding: 7px 7px !important;
+  margin-left: 8px !important;
+  font-family: Poppins, sans-serif;
+  color: #666;
+}
+
+.myrequests-table-header .dt-length select.dt-input{
+  margin-left: 0;
+  margin-right: 6px;
+}
+
+.myrequests-body {
+  padding: 2%;
+  width: 95% !important;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 25px !important;
+  border-radius: 10px;
+}
+a.service_type span {
+  display: block;
+  font-size: 11px;
+}
+
+.myrequests-body table td,.myrequests-body table th {
+  text-align: left;
+}
+
+.myrequests-body table.dataTable td.dt-type-numeric,.myrequests-body table.dataTable th.dt-type-numeric{
+  text-align: left;
+}
+
+.myrequests-body table td, .myrequests-body table th {
+  line-height: 17px;
+  vertical-align: middle;
+}
+.myrequests-body select.change_status {
+  padding: 3px 5px;
+  border: 1px solid #ccc !important;
+  border-radius: 4px;
+  font-family: Poppins, sans-serif;
+  color: #666;
+  font-size: 11px;
+}
+
+span.service_status {
+  color: #1061c5;
+  border: 1px solid #1061c5;
+  padding: 3px 10px 3px 20px;
+  font-size: 11px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  font-weight: 500;
+  display: inline-block;
+  position: relative;
+}
+span.service_status:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background-color: #1061c5;
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  border-radius: 50%;
+}
+
+.ticket-details h2, .ticket-conversations h3 {
+  font-size: 19px;
+  font-weight: bold;
+  margin: 0;
+  padding: 0 0 8px;
+  border-bottom: 1px solid #e7e5e5;
+}
+.ticket-details, .ticket-conversations {
+  border: 1px solid #e7e5e5;
+  padding: 15px;
+  border-radius: 13px;
+  margin: 0 0 20px;
+}
+.ticket-details p strong {
+  color: #464646;
+  font-weight: 600;
+}
+.back-button {
+  padding-top: 17px;
+  padding-left: 8px;
+}
+.back-button a {
+  color: #05599e;
+  display: inline-block;
+}
+.back-button a::before {
+  content: "\f104";
+  font: normal normal normal 14px / 1 FontAwesome;
+  font-size: 18px;
+  font-weight: 500;
+  margin-right: 5px;
+  top: 1px;
+  position: relative;
+}
+
+
+
+a.service_type {
+  color: #05599e;
+}
+a.service_type span {
+  display: block;
+  font-size: 11px;
+  color: #6c6c6c;
+}
+a:hover.service_type {
+  color: #000;
+}
+
+/* hide company option from checkout */
+p#shipping_company_field{
+  display: none;
+}
+p#shipping_country_field{
+  display: none;
+}
+
+/* changes made on 23-04-2025 */
+.edgtf-page-header ul#menu-header-menu li a {font-size: 23px;}
+.edgtf-page-header .edgtf-shopping-cart-inner a {font-size: 23px;}
+
+/* cart */
+/*  cart page layout */
+/* cart page */
+.page-id-9 .cart-collaterals .cart_totals h2 {
+    font-size: 28px !important;
+    color: #222 !important;
+}
+.page-id-9 form.woocommerce-cart-form button.button {
+    background: #222 !important;
+}
+.page-id-9 form.woocommerce-cart-form button.button:hover {
+    background: #6b74e6 !important;
+}
+.page-id-9 .cart_totals table.shop_table td {
+    text-align: right !important;
+}
+.page-id-9 .cart-collaterals .wc-proceed-to-checkout a.checkout-button {
+    background: #222 !important;
+}
+.page-id-9 .cart-collaterals .wc-proceed-to-checkout a.checkout-button:hover {
+    background: #6b74e6 !important;
+}
+ 
+.page-id-9 .edgtf-title-image {
+ 
+    height: 97px;
+ 
+    background: #222 !important;
+ 
+}
+ 
+.page-id-9 .edgtf-title-image img {
+ 
+    display: none !important;
+ 
+}
+ 
+.page-id-9 .wp-block-woocommerce-proceed-to-checkout-block a {
+ 
+    background: #38393D !important;
+ 
+}
+ 
+.page-id-9 .wp-block-woocommerce-proceed-to-checkout-block a:hover {
+ 
+    background: #6b74e6 !important;
+ 
+}
+ 
+.page-id-9 .cart-collaterals .cart_totals h2 {
+ 
+    font-size: 28px !important;
+ 
+    color: #222 !important;
+ 
+}
+ 
+.page-id-9 form.woocommerce-cart-form button.button {
+ 
+    background: #222 !important;
+ 
+}
+ 
+.page-id-9 form.woocommerce-cart-form button.button:hover {
+ 
+    background: #6b74e6 !important;
+ 
+}
+ 
+.page-id-9 .cart_totals table.shop_table td {
+ 
+    text-align: right !important;
+ 
+}
+ 
+.page-id-9 .cart-collaterals .wc-proceed-to-checkout a.checkout-button {
+ 
+    background: #222 !important;
+ 
+}
+ 
+.page-id-9 .cart-collaterals .wc-proceed-to-checkout a.checkout-button:hover {
+ 
+    background: #6b74e6 !important;
+ 
+}
+ 
+.page-id-9 .cart_totals table.shop_table td section#shipping-calculator-form {
+ 
+    text-align: left !important;
+ 
+}
+ 
+.page-id-9 .cart_totals table.shop_table td section#shipping-calculator-form button.button {
+ 
+    background: #222 !important;
+ 
+}
+ 
+.page-id-9 .cart_totals table.shop_table td section#shipping-calculator-form button.button:hover {
+ 
+    background: #6b74e6 !important;
+ 
+}
+.page-id-9 .woocommerce {
+    display: flex !important;
+    align-items: flex-start !important;
+}
+.page-id-9 .woocommerce form.woocommerce-cart-form {
+    min-width: 60% !important;
+    padding-right: 25px !important;
+}
+.page-id-9 .woocommerce .cart-collaterals {
+    padding-left: 25px !important;
+    border-left: 1px solid #eee !important;
+    padding-bottom: 50px !important;
+}
+.page-id-9 .woocommerce-cart-form__cart-item .product-thumbnail, .page-id-9 .woocommerce-cart-form__cart-item .product-remove {
+ 
+  vertical-align: top!important;
+}
+/* css fixes */
+/* 28-05-2026 */
+.change-carrier-popup button#change_continue_button {
+    background-color: #000000 !important;
+    color: #fff !important;
+    padding: 10px 24px !important;
+    border: none !important;
+    border-radius: 30px !important;
+    cursor: pointer !important;
+    font-size: 16px !important;
+    line-height: 20px !important;
+}
+.change-carrier-popup .change-carrier-phn-carrier select#ChangeMopbileNo {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    vertical-align: middle;
+    margin: 0 0 15px;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: inherit;
+    color: #666;
+    background-color: transparent;
+    border: 1px solid #e5e5e5;
+    border-radius: 0;
+    outline: 0;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    transition: background-color .2s ease-in-out;
+}
+ 
+
+ 
+.upgrade-device-popup .custom-modal-inner {
+    margin: 5% auto !important;
+}
+.upgrade-device-popup .custom-modal-inner .upgrade-device-phn-carrier-inner {
+    padding: 0px !important;
+}
+.upgrade-device-popup .custom-modal-inner .dcontainer {
+    display: flex;
+    justify-content: space-between !important;
+    gap: 14px !important;
+}
+.upgrade-device-popup .custom-modal-inner .dcontainer div {
+    width: 33.33% !important;
+}
+.upgrade-device-popup .custom-modal-inner {
+    margin: 5% auto !important;
+}
+/* change carrier popup */
+.change-carrier-popup .custom-modal-inner {
+    margin: 4% auto !important;
+    padding: 30px !important;
+}
+.change-carrier-popup .custom-modal-inner .upgrade-device-phn-carrier-inner {
+    padding: 0px !important;
+}
+.change-carrier-popup .custom-modal-inner .dcontainer {
+    display: flex;
+    justify-content: space-between !important;
+    gap: 14px !important;
+}
+.change-carrier-popup .custom-modal-inner .dcontainer div {
+    width: 33.33% !important;
+}
+.change-carrier-popup .custom-modal-inner img {
+    width: 130px !important;
+}
+ 
+#swal-note{
+    width: 100%;
+    margin: 0;
+}
+
+.apiuser-not-found{
+    font-size: 17px;
+    color: #ff0000;
+    border: 1px solid;
+    padding: 15px;
+    width: 70%;
+    margin: auto;
+}
+
+.ticket_status_wrap{
+	display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 27px;
+}
+
+a.ticket_status_change.approve,
+a.ticket_status_changed.approve{
+  border-radius: 0 !important;
+  background: green !important;
+}
+
+a.ticket_status_change.reject,
+a.ticket_status_changed.reject{
+  border-radius: 0 !important;
+  background: red !important;
+}
+
+.employelookup_msg{
+	text-align:center;
+}
+/* upgrade popup */
+.upgrade-device-popup .custom-modal-inner h2 {
+    font-size: 20px !important;
+    margin: 0 0 10px !important;
+}
+.upgrade-device-popup .custom-modal-inner {
+    margin: 5% auto !important;
+    padding: 20px 30px !important;
+}
+.upgrade-device-popup .custom-modal-inner .close-btn {
+    padding: 0px !important;
+    width: 30px !important;
+    height: 30px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-size: 14px;
+    top: 18px !important;
+}
+.upgrade-device-popup .custom-modal-inner button#upgrade_continue_button {
+    margin: 0px !important;
+}
+.upgrade-device-popup .custom-modal-inner .upgrade-device-phn-carrier-inner {
+    padding: 0px !important;
+}
+.upgrade-device-popup .custom-modal-inner .dcontainerinner {
+    display: flex !important;
+    gap: 20px !important;
+}
+.upgrade-device-popup .custom-modal-inner #upgrade_carrier_redirect_button {
+    margin: 18px 0 0 !important;
+    padding: 8px 30px !important;
+}
+.upgrade-device-phn-carrier label {
+    font-weight: 500 !important;
+    font-size: 12px !important;
+}
+
+@media screen and (max-width: 767px) {
+    .page-id-9 .woocommerce {
+        display: block !important;
+        align-items: unset !important;
+    }
+    .page-id-9 .woocommerce form.woocommerce-cart-form {
+        min-width: 100% !important;
+        padding-right: 0px !important;
+    }
+    .page-id-9 .woocommerce .cart-collaterals {
+        padding-left: 0px !important;
+        border-left: 0px !important;
+        padding-bottom: 0px !important;
+    }
+}
+ 
+
+
+@media screen and (max-width: 680px) {
+  .callToActions a {display: block !important;margin: 10px 0 !important;}
+  .infoinnerdiv {width: 100% !important;text-align: left;}
+  .customselect {width: 100%;margin-left: 0px;}
+
+
+
+
+}
+@media only screen and (max-width: 1024px) {
+    .edgtf-boxed .edgtf-wrapper .edgtf-footer-inner, .edgtf-boxed .edgtf-wrapper .edgtf-wrapper-inner {
+        width: 96% !important;
+    }
+}
+
+

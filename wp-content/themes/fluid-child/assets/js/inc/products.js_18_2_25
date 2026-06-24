@@ -1,0 +1,67 @@
+/*
+*For New Device Product
+*/
+let TotalCostofAccessories = ($) =>{
+    let html = `
+    <div class="TotalAccessoriesPrice">
+    <label class="wcpa_field_label">Total Cost of Accessories</label>
+    <span class="wcpa_field_price">$0.00</span>
+    <input type="hidden" class="calculatePrice" name="TotalAccessoriesPrice" value="0.00"/>
+    </div>
+    `;
+    $('#content_0678e499a998fb').after(html);
+
+    const priceElement = document.querySelector('.wcpa_price_outer');
+    const price = priceElement.textContent.replace(/[^0-9.]/g, '');
+    $(document).change('.acc_qty',function(){
+        let obj = $(this);
+        // Create an array to hold the values of selected checkboxes
+       var TotalAccessoriesPrice = generate_total_cost_of_accessoties($);
+       $('.TotalAccessoriesPrice .wcpa_field_price').html("$"+TotalAccessoriesPrice);
+       $('.calculatePrice').val(TotalAccessoriesPrice);
+       /*
+       *
+       */
+      
+       if (priceElement) {
+           let TotalPrice = +price+TotalAccessoriesPrice;
+           priceElement.innerHTML = "<span>$</span>"+TotalPrice;
+       }
+    });
+    $(document).change('.mob_device',function(){
+        let obj = $(this);
+         // Create an array to hold the values of selected checkboxes
+        var TotalAccessoriesPrice = generate_total_cost_of_accessoties($);
+        $('.TotalAccessoriesPrice .wcpa_field_price').html("$"+TotalAccessoriesPrice);
+        $('.calculatePrice').val(TotalAccessoriesPrice);
+        /*
+        *
+        */
+       
+        if (priceElement) {
+            let TotalPrice = +price+TotalAccessoriesPrice;
+            priceElement.innerHTML = "<span>$</span>"+TotalPrice;
+        }
+        // Log the selected values to the console
+        //console.log(selectedValues,TotalAccessoriesPrice);
+    });
+}
+function generate_total_cost_of_accessoties($){
+    var selectedValues = [];
+    var TotalAccessoriesPrice = 0;
+    // Loop through all the selected checkboxes
+    $('.mob_device:checked').each(function() {
+        // Get the value of each selected checkbox
+        
+        selectedValues.push({
+            value: $(this).val(),
+            price: $(this).data('price'),
+            qty:$(this).closest('.device-check').find('.acc_qty').val()
+        });
+        var price = +$(this).data('price');
+        var qty = +$(this).closest('.device-check').find('.acc_qty').val();
+        TotalAccessoriesPrice = TotalAccessoriesPrice + (price*qty)
+    });
+    return TotalAccessoriesPrice;
+}
+export default TotalCostofAccessories;

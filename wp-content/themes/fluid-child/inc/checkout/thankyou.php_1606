@@ -1,0 +1,130 @@
+<?php
+
+use FluentSupport\App\Models\Ticket;
+
+use FluentSupport\App\Services\Helper;
+
+define('CUSTOM_LOG_FILE', WP_CONTENT_DIR . '/logs/service-now-create-ticket.log');
+
+add_action( 'wp_ajax_ticket_approve_and_reject', 'ticket_approve_and_reject_callback' );
+
+function ticket_approve_and_reject_callback() {
+    create_log('--------- Ticket Approve and Reject Start -------------');
+
+    $ticket_id = isset( $_POST['ticket_id'] ) ? sanitize_text_field( $_POST['ticket_id'] ) : '';
+    $status = isset( $_POST['status'] ) ? sanitize_text_field( $_POST['status'] ) : '';
+    $note = isset($_POST['note']) ? sanitize_text_field($_POST['note']) : '';
+    create_log('Ticket Approve and Reject Post Data - ' . json_encode($_POST));
+
+    if(empty($status) ) {
+        $response = array(
+            'status' => 'error',
+            'message' => 'Please select status.'
+        );
+        wp_die();
+    }
+
+    $current_user = wp_get_current_user();
+    $serviceNowApiUrl = 'https://ovation-api-management.azure-api.net/now/stratix/insert';
+    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 3df49be61cdf4b8f9d9b8da32fc31051'];
+
+    $data["insert"]["import_set_run"] = '';
+    $data["insert"]["template_import_log"] = '';
+    $data["insert"]["u_company"] = 'fraserhealth';
+    $data["insert"]["u_order_number"] = 'fs-' . $ticket_id;
+
+    if ($status == 'approved') {
+        $data["insert"]["u_approval_status"] = $status;
+        $data["insert"]["u_additional_information"] = $current_user->display_name . ' approved the request from the portal. '. $note;
+    } elseif ($status == 'rejected') {
+        $data["insert"]["u_approval_status"] = $status;
+        $data["insert"]["u_additional_information"] = $current_user->display_name . ' rejected the request from the portal. '. $note;
+    } else {
+        $response = array(
+            'status' => 'error',
+            'message' => 'Please select status.'
+        );
+        wp_die();
+    }
+
+    create_log('Ticket Approve and Reject Post Data - ' . json_encode($data));
+    $response = callApi('POST', $serviceNowApiUrl, $header, $data);
+
+    create_log('Service Now Api Response - '. json_encode($response));
+
+    if ( $response['success'] ) {
+        Helper::updateTicketMeta($ticket_id, 'approve_status', $status);
+
+        $response = array(
+            'status' => 'success',
+            'message' => 'Ticket status updated successfully'
+        );
+    } else {
+        $response = array(
+            'status' => 'error',
+            'message' => 'Failed to update ticket status'
+        );
+    }
+
+    // Return the response as JSON
+    wp_send_json( $response );
+
+    // It's crucial to call wp_die() at the end of your AJAX callback
+    wp_die();
+}
+
+function create_ticket($data): void
+{
+    $serviceNowApiUrl = 'https://ovation-api-management.azure-api.net/now/stratix/insert';
+    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 3df49be61cdf4b8f9d9b8da32fc31051'];
+
+    // echo '<pre>';
+    // // echo $sku;
+    // echo json_encode($data);
+    // echo '<pre>';
+
+    create_log('Service Now Log Start For Order Id - ' . $data["insert"]["u_order_number"]);
+    create_log('Post Data - ' . json_encode($data));
+
+    $response = callApi('POST', $serviceNowApiUrl, $header, $data);
+    
+    create_log('Service Now Api Response - '. json_encode($response));
+
+}
+
+function create_log($message)
+{
+    $log_file = CUSTOM_LOG_FILE;
+
+    if (!is_dir(dirname($log_file))) {
+        mkdir(dirname($log_file), 0755, true);
+    }
+
+    $timestamp = date('Y-m-d H:i:s');
+    $log_message = "[$timestamp] : $message\n";
+
+    if (file_put_contents($log_file, $log_message, FILE_APPEND | LOCK_EX) === false) {
+        error_log("Custom log error: Could not write to $log_file");
+    }
+}
+
+function parseHtmlData($data)
+{
+    // 1. Remove HTML tags and decode HTML entities.
+    $text = strip_tags($data);
+    $text = html_entity_decode($text);
+
+    // 2. Replace newline characters with spaces (or whatever you prefer).
+    $text = str_replace("\n", " ", $text);
+
+    $text = str_replace("&nbsp;", "", $text);
+
+    $text = str_replace("/", "", $text);
+
+    // 3. Clean up extra whitespace.
+    $text = preg_replace('/\s+/', ' ', trim($text));
+
+    return $text; // Output the parsed string.
+}
+
+?>

@@ -1,0 +1,322 @@
+<?php
+add_shortcode('elg_lookup', 'eligibility_lookup');
+function eligibility_lookup()
+{
+    ?>
+    <style>
+        a.upgrad-cop-dev-button {
+            background: #005293;
+            color: #fff;
+            padding: 13px 40px;
+            display: inline-block;
+            border-radius: 29px;
+            font-weight: 400;
+            letter-spacing: 1px !important;
+            font-size: 13px;
+            line-height: 21px;
+        }
+
+        a:hover.upgrad-cop-dev-button {
+            background: #333;
+        }
+
+        .topfield {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .innerdiv {
+            width: 30%;
+        }
+
+        .innerdiv input {
+            margin-top: 8px !important;
+        }
+
+        .toptext {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            color: #000;
+            padding: 0 0 19px;
+        }
+
+        .innerdiv {
+            color: #000;
+        }
+
+        .lookup {
+            background: #005293 !important;
+            color: #fff !important;
+            margin-left: 10px !important;
+        }
+
+        .botbottom {
+            text-align: center;
+        }
+
+        .customselectDrop {
+            padding: 11px;
+            background: #fff;
+            border: 1px solid #ccc;
+            font-weight: 300;
+            color: #7e7e7e;
+            margin: 10px 8px 15px 0;
+            width: 100%;
+        }
+
+        .infodivs {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .infoinnerdiv input {
+            margin: 0 !important;
+            border: none !important;
+            font-weight: 500 !important;
+            border: 1px solid #e5e5e5 !important;
+        }
+
+        .infoinnerdiv {
+            width: 48%;
+            display: block;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .infoinnerdiv span {
+            width: 230px;
+            color: #000;
+        }
+
+        .inFo h4 {
+            text-align: center;
+        }
+    </style>
+
+    <?php
+    $current_user = wp_get_current_user();
+    $user_name = $current_user->display_name;
+    $first_name = $current_user->first_name;
+    $last_name = $current_user->last_name;
+    $uemail = $current_user->user_email;
+    $result = lookup_api(['EmailAddress' => $uemail, "PhoneNumber" => "", "IsPhonenumber" => 0]);
+
+    // echo '<pre>';
+    //     print_r($result);
+    // echo '</pre>';
+    //$result = json_decode($result,true);
+
+    $service_types = explode(',', $result['data']['ServiceType']);
+    $SubscriptionNumber = explode(',', $result['data']['SubscriptionNumber']);
+    $WirelessCarrier = explode(',', $result['data']['WirelessCarrier']);
+    $DeviceModel = explode(',', $result['data']['DeviceModel']);
+    $CarrierStatus = explode(',', $result['data']['CarrierStatus']);
+    $ContractExpirationDate = explode(',', $result['data']['ContractExpirationDate']);
+    $BillableCostCentre = explode(',', $result['data']['BillableCostCentre']);
+    $losCostCentre = explode(',', $result['data']['LOSCostCentre']);
+
+    $clean_service_types = array_filter(array_map('trim', $service_types), function ($value, $key) {
+        return $value !== "" && trim($key) !== "";
+    }, ARRAY_FILTER_USE_BOTH);
+
+    $service_type_fst_index = array_keys($clean_service_types)[0];
+
+    $api_res = $result['data'];
+
+    $filteredData = array_intersect_key($api_res, array_flip(['DeviceModel', 'CarrierStatus', 'WirelessCarrier', 'ContractExpirationDate', 'LOSCostCentre']));
+    ?>
+
+    <form>
+        <div class="topfield">
+            <div class="innerdiv"></div>
+
+            <div class="innerdiv">Employee Email:
+
+                <?php /*if (current_user_can('manager')) { ?>
+                    <?php //echo "<pre>".print_r($getEmployeeByManager->EmailAddressList); ?>
+
+                    <select name="uemail" id="uemail" class="customselectDrop">
+                        <option value="" selected>
+                            -- Select --
+                        </option>
+                        <?php foreach ($getEmployeeByManager[0]['EmailAddressList'] as $employee_email) { ?>
+                            <option value="<?php echo $employee_email['EmailAddress']; ?>">
+                                <?php echo $employee_email['EmailAddress']; ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+
+                <?php } else { */ ?>
+
+                    <input type="email" name="uemail" id="uemail" value="<?php echo $uemail; ?>" />
+
+                <?php // } ?>
+            </div>
+            <div class="innerdiv"> </div>
+        </div>
+        <?php if(!current_user_can( 'employee' )){ ?>
+        <div class="botbottom"><input type="submit" class="button lookup" value="Submit Lookup Request"></div>
+        <?php } ?>
+    </form>
+
+    <p style="color:red; font-weight: bold; display: none;" class="showUpgradeRequest" >
+
+    Unable to find information for the email address entered, we can not proceed with this request.
+    </p>
+
+    <div class="inFo">
+        <h4>Employee Mobile Device Information</h4>
+
+        <div class="inFoContent">
+            <div class="infodivs">
+                <div class="infoinnerdiv">
+                    <span>First Name: </span><input type="text" name="fname"
+                        value="<?php echo $result['data']['FirstName']; ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span>Last Name:</span><input type="text" name="lname"
+                        value="<?php echo $result['data']['LastName']; ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span>Cost Center:</span><input type="text" name="current_cost_centre"
+                        value="<?php echo $losCostCentre[$service_type_fst_index]; ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span>Mobile Number:</span>
+
+                    <select name="mopbileNo" class="customselect" style="width: 100%; margin-left: 0;">
+
+                        <?php foreach ($SubscriptionNumber as $MobileNo) { ?>
+                            <option <?php if ($SubscriptionNumber[$service_type_fst_index] == $MobileNo)
+                                echo "selected"; ?>
+                                value="<?php echo $MobileNo; ?>">
+                                <?php echo $MobileNo; ?>
+                            </option>
+                        <?php } ?>
+
+                    </select>
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span> Carrier:</span><input type="text" name="carrier_name"
+                        value="<?php echo $WirelessCarrier[$service_type_fst_index]; ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span>Upgrade Eligible Date:</span><input type="text" name="endDate"
+                        value="<?php echo convert_datetime_to_date($ContractExpirationDate[$service_type_fst_index]); ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span>Eligible to Upgrade:</span><input type="text" name="upgradeStat"
+                        value="<?php echo checkEligibility($ContractExpirationDate[$service_type_fst_index]); ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv">
+                    <span>Device Model:</span><input type="text" name="device_model"
+                        value="<?php echo $DeviceModel[$service_type_fst_index]; ?>" readonly="readonly" />
+                </div>
+
+                <div class="infoinnerdiv" style="display: none;">
+                    <span>Subscription Status:</span><input type="text" name="carrier_status"
+                        value="<?php echo $CarrierStatus[$service_type_fst_index]; ?>" readonly="readonly" />
+                </div>
+            </div>
+
+            <div class="clearfix"></div>
+
+            <?php /*
+            if (current_user_can('client_admin')) {
+                $upgradeLink = "/product-category/cadmin/cadmin_upgrade_device/telus_upgrade_device";
+            } else if (current_user_can('manager')) {
+                $upgradeLink = "/product-category/manager/manager_upgrade_device/telus_upgrade_device-manager_upgrade_device";
+            } else {
+                $upgradeLink = "/product-category/employee/employee_upgrade_device/telus_upgrade_device-employee_upgrade_device";
+            }
+            ?>
+
+            <input type="hidden" name="api_data" id="api_data"
+                value="<?php echo htmlspecialchars(json_encode($filteredData), ENT_QUOTES, 'UTF-8'); ?>">
+
+            <div class="botbottom">
+                <a href="<?php echo $upgradeLink; ?>" target="_blank" class="upgrad-cop-dev-button">Click to Upgrade
+                    Corporate Device</a>
+            </div>
+            <div class="showResponse"></div>
+        </div>
+    </div>
+
+    <?php */
+}
+function formatDate($dateStr) {
+	echo 'Get Param - '. $dateStr;
+    // Convert to DateTime object
+    $date = DateTime::createFromFormat('d/m/Y', $dateStr);
+
+    // Get the day, month, and year
+    $day = $date->format('j'); // Day without leading zeros
+    $month = $date->format('F'); // Full month name
+    $year = $date->format('Y'); // Year
+
+    // Add the suffix (st, nd, rd, th) for the day
+    // $suffix = ($day % 10 == 1 && $day != 11) ? 'st' :
+    //           ($day % 10 == 2 && $day != 12) ? 'nd' :
+    //           ($day % 10 == 3 && $day != 13) ? 'rd' : 'th';
+
+    // Format the date as "9th April, 2027"
+    $convertedDate = $day . " " . $month . ", " . $year;
+    echo 'Return Date - '. $convertedDate;
+	return $convertedDate;
+}
+
+function convert_datetime_to_date($datetime_string)
+{
+	
+    if ($datetime_string == ' ') {
+        return null;
+    } else {
+        $datetime_string = str_replace("\s", ',', $datetime_string);
+        $datetime_string = str_replace(',,', ',', $datetime_string);
+        $datetime_string = str_replace(',', ' ', $datetime_string);
+
+        // Attempt to create a DateTime object from the input string.
+        try {
+            $datetime = new DateTime($datetime_string);
+        } catch (Exception $e) {
+            // Handle invalid date/time strings gracefully.
+            return 'Invalid Date'; // Or throw an exception, log an error, etc.
+        }
+		
+        
+        // Format the DateTime object to a date-only string (YYYY-MM-DD).
+        return $datetime->format('M d Y');
+    }
+}
+
+function checkEligibility($ContractExpirationDate)
+
+{
+    if ($ContractExpirationDate == ' ' || $ContractExpirationDate == null || $ContractExpirationDate == '') {
+        return 'Yes';
+    } else {
+        $ContractExpirationDate = str_replace("\s", ',', $ContractExpirationDate);
+        $ContractExpirationDate = str_replace(',,', ',', $ContractExpirationDate);
+        $ContractExpirationDate = str_replace(',', ' ', $ContractExpirationDate);
+
+        $date = date('M d Y', strtotime($ContractExpirationDate));
+        $currentDate = date('M d Y');
+		
+        if ($currentDate <= $date) {
+            return 'Yes';
+        } else {
+            return 'No';
+        }
+    }
+}
+?>

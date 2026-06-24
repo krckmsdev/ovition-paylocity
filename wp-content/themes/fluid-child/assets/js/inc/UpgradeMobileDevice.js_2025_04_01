@@ -1,0 +1,701 @@
+let UpgradeMobileDevice = ($) => {
+    var ajaxurl = ajax_object.ajaxurl;
+    var single_add_to_cart_button = $('.single_add_to_cart_button');
+    single_add_to_cart_button.hide();
+    let accesories_container = $('.accordion_head_upgrade_accessories');
+    let html = `
+    <h6 style="border-bottom: 1px solid #c6d0e9;padding-bottom: 9px;">Pricing Details  *Hardware pricing is a one-time charge.</h6>
+    <div class="TotalDevicePrice" style="display: flex; width: 100%;">
+    <label class="wcpa_field_label" style="width: 50% !important;">Mobile Device</label>
+    <span class="wcpa_field_price" style="text-align: right; width: 50%; font-weight: 600; color: #000;">$0.00</span>
+    </div>
+    <div class="TotalOwnershipPrice">
+    <label class="wcpa_field_label">Total Cost of Ownership (Annual)</label>
+    <span class="wcpa_field_price">$0.00</span>
+    </div>
+    <div class="TotalAccessoriesPrice">
+    <label class="wcpa_field_label">Total Cost of Accessories</label>
+    <span class="wcpa_field_price">$0.00</span>
+    <input type="hidden" class="calculatePrice" name="TotalAccessoriesPrice" value="0.00"/>
+    </div><div class="wcpa_price_summary"><div class="wcpa_total"><span>Total</span><span class="wcpa_price_outer "><span>$</span>0.00</span></div></div>
+    `;
+    $('.wcpa_form_outer').after(html);
+
+    // get user role by email with async function
+    async function getUserRoleByEmail(email) {
+        try {
+            const response = await fetch(ajaxurl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `action=get_user_role_by_email&email=${encodeURIComponent(email)}`
+            });
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('Error fetching user role:', error);
+            return null;
+        }
+    }
+    function getFirstNonEmptyValue(dataString) {
+        return dataString.split(",")
+            .map(item => item.trim())  // Remove spaces
+            .find(item => item.length > 0) || null;  // Return first valid value or null
+    }
+
+    // Reusable function to filter JSON by allowed keys
+    function filterJSON(data, allowedKeys) {
+        let filteredData = {};
+        $.each(data, function (key, value) {
+            if (allowedKeys.includes(key)) {
+                filteredData[key] = value;
+            }
+        });
+        return filteredData;
+    }
+
+    function getStandardizedCarrierName(name) {
+        const nameMap = {
+            "Rogers Wireless": "Rogers Wireless",
+            "Rogers CA": "Rogers Wireless",
+            "Tellus Wireless": "Telus Mobility",
+            "Tellus CA": "Telus Mobility",
+            "Telus CA": "Telus Mobility",
+            "Telus Wireless" : "Telus Mobility",
+            "Campugen Inc": "Campugen",
+            "Campugen": "Campugen",
+            "Microserve": "Microserve"
+        };
+        
+        return nameMap[name] || name; // Default to the original name if not in the list
+    }
+
+    $('.update-employee-details').on('click', async function (e) {
+        e.preventDefault();
+
+        const email = $('#uemail').val();
+        const emp_nonce_field = $('#emp_nonce_field').val();
+        const proSku = $('#proSku').val();
+        var userRoles = await getUserRoleByEmail(email);
+        // reset all form fields
+        $(".cart").find('input[type="text"], input[type="email"], input[type="number"], select').val('');
+
+        // Collect data
+        $('#uemail').val(email);
+        $('#emp_nonce_field').val(emp_nonce_field);
+        $('#proSku').val(proSku);
+
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+
+            dataType: 'json',
+            data: {
+                action: 'get_emp_details',
+                email: email,
+                emp_nonce_field: emp_nonce_field,
+                proSku: proSku
+            },
+            success: function (response) {
+
+                if (response.success) {
+
+                    var data = response.data;
+
+                    console.log(data, 'data');
+
+                    // Splitting the comma-separated values into arrays
+                    var ServiceTypes = data.ServiceType.split(',');
+                    var SubscriptionNumbers = data.SubscriptionNumber.split(',');
+                    var WirelessCarriers = data.WirelessCarrier.split(',');
+                    var DeviceModels = data.DeviceModel.split(',');
+                    var CarrierStatus = data.CarrierStatus.split(',');
+                    var LOSCostCentres = data.LOSCostCentre.split(',');
+
+
+                    // Function to clean and filter the array
+                    var cleanServiceTypes = ServiceTypes
+                        .map(item => item.trim()) // Trim spaces
+                        .filter((value, index) => value !== "" && index.toString().trim() !== ""); // Remove empty values
+
+                    // Get the first index
+                    var serviceTypeFstIndex = Object.keys(cleanServiceTypes)[0];
+
+
+                    // Check if data is empty or all values are blank
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+
+                    $("input[name='fname']").val(data.FirstName);
+                    $("input[name='lname']").val(data.LastName);
+                    $("input[name='current_cost_centre']").val(data.CostCentre);
+
+                    // Populate carrier, device model, subscription status and service type
+                    $("input[name='carrier']").val(WirelessCarriers[serviceTypeFstIndex]);
+                    $("input[name='deviceModel']").val(DeviceModels[serviceTypeFstIndex]);
+                    $("input[name='subsStatus']").val(CarrierStatus[serviceTypeFstIndex]);
+                    $("input[name='ServiceType']").val(cleanServiceTypes[serviceTypeFstIndex]);
+
+
+                    // Ppulate carrier with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("input[name='carrier_name']").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $("input[name='device_model']").val(firstValidDeviceModel);
+
+                    let carrierStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidCarrierStatus = carrierStatus || "No Status Available";
+                    $("input[name='subscription_status']").val(firstValidCarrierStatus);
+
+                    // Clear and repopulate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("select[name='mobileNo']");
+                    subscriptionDropdown.empty(); // Clears all existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    $("input[name='api_data']").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus', 'ServiceType'])));
+
+
+                    // Populate the mobile devices section
+                    let serviceDevicetypeMap = {
+                        "Mobile voice/data": "Smartphone",
+                        "Mobile Data": "Data Only",
+                        "Mobile Voice": "Voice Only",
+                        "Tablet": "Tablet",
+                    };
+
+                    let SelectedService = serviceDevicetypeMap[cleanServiceTypes[serviceTypeFstIndex]];
+                    let ApprovedCarrier = firstValidCarrier;
+                    ApprovedCarrier = getStandardizedCarrierName(ApprovedCarrier);
+
+                    console.log( ApprovedCarrier, 'test 11');
+
+                    console.log(SelectedService, ApprovedCarrier, 'test 12');
+                    $.ajax({
+                        url: ajaxurl,
+                        type: 'POST',
+                        data: {
+                            action: 'mobile_devices_by_carrieranddevicetype',
+                            wirelessCarrier: ApprovedCarrier,
+                            //wirelessCarrier: "Rogers Wireless", // For testing only
+                            DeviceType: SelectedService
+                        },
+                        success: function (response) {
+
+                            if (response) {
+                                let generatehtml = gnerate_mobile_devices_checkboxes($, response, userRoles, ApprovedCarrier);
+                                $('.mobileDevicesWrapper .accordion_body').html(generatehtml);
+                                console.log('success 12',response);
+                            } else {
+
+                                $('.mobileDevicesWrapper .accordion_body').html(`<div class="alert alert-warning">No mobile devices found.</div>`);
+                            }
+                            accesories_container.parent().find(".accordion_body").html(`<div class="alert alert-warning">Please Select Mobile Device.</div>`);
+                        },
+                        error: function (xhr, status, error) {
+
+                            console.error("AJAX error:", status, error);
+                            alert("There was an error loading the content.");
+                        }
+                    });
+
+
+                }
+
+            }
+
+        });
+    });
+
+    // get mobile devices
+    $(document).on('change', '#mobileNo', async function () {
+        var email = $('#uemail').val();
+        var userRoles = await getUserRoleByEmail(email);
+        console.log(userRoles, 'userRoles');
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#api_data").val();
+        //alert (otherData);
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var ServiceType = parseOtherData.ServiceType.split(",");
+        //console.log(DeviceModel[index]);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name").val(WirelessCarrier[index]);
+        $(".device_model").val(DeviceModel[index]);
+        $(".subscription_status").val(CarrierStatus[index]);
+        $(".service_type").val(ServiceType[index]);
+
+
+
+        let serviceDevicetypeMap = {
+            "Mobile voice/data": "Smartphone",
+            "Mobile Data": "Data Only",
+            "Mobile Voice": "Voice Only",
+            "Tablet": "Tablet",
+        };
+
+        let SelectedService = serviceDevicetypeMap[ServiceType[index]];
+        let ApprovedCarrier = WirelessCarrier[index];
+
+        ApprovedCarrier = getStandardizedCarrierName(ApprovedCarrier);
+
+        console.log(SelectedService, ApprovedCarrier);
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'mobile_devices_by_carrieranddevicetype',
+                wirelessCarrier: ApprovedCarrier,
+                //wirelessCarrier: "Rogers Wireless", // For testing only
+                DeviceType: SelectedService
+            },
+            success: function (response) {
+
+                if (response) {
+                    let generatehtml = gnerate_mobile_devices_checkboxes($, response, userRoles, ApprovedCarrier);
+                    $('.mobileDevicesWrapper .accordion_body').html(generatehtml);
+                    //console.log(response);
+                    console.log('success 123', response);
+                } else {
+
+
+                }
+
+                accesories_container.parent().find(".accordion_body").html(`<div class="alert alert-warning">Please Select Mobile Device.</div>`);
+            },
+            error: function (xhr, status, error) {
+
+                console.error("AJAX error:", status, error);
+                alert("There was an error loading the content.");
+            }
+        });
+
+
+
+
+        /*if ($('.accordion_body').is(':visible')) {
+            $(".accordion_body").slideUp(300);
+            $(".plusminus").text('+');
+        } */
+
+    });
+
+
+
+    function gnerate_mobile_devices_checkboxes($, response, userRoles, ApprovedCarrier) {
+
+        let html = ``;
+        if (response.data.length != 0) {
+            html += `
+            <table>
+                <thead>
+                    <tr>
+                    <th>Corporate Approved Device</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            $.each(response.data, function (index, item) {
+                // Check if the userRoles array contains "employee" dont show the dedice Samsung J3 Prime
+                
+                if (userRoles.includes("employee") &&  ApprovedCarrier === "Telus Mobility" && item.DeviceModel === "Samsung J3 Prime") {
+                    return;
+                }
+                html += `<tr>
+                    <td>
+                    <input type="checkbox" class="mob_device_model" name="mob_device_model[]" 
+                    value="${item.DeviceModel}" data-EquipmentPrice="${item.EquipmentPrice}" 
+                    data-TcoPrice="${item.TcoPrice}" >
+                    <label for="mob_device_model" class="dev-name">${item.DeviceModel}</label>
+                    </td>
+                    <td>${'$' + formatPrice(item.EquipmentPrice)}</td>
+                    <td>
+                        <input type="number" class="acc_qty" value="1" readonly name="acc_qty[${generateSlug(item.DeviceModel)}]">
+                    </td>
+                </tr>`;
+            });
+
+            html += `</tbody>
+            </table>
+            `;
+        } else {
+            html += `
+            <table>
+                <thead>
+                    <tr>
+                    <th>Corporate Approved Device</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td colspan="3">No mobile devices found.</td>
+                </tr>
+                </tbody>
+            </table>
+            `;
+        }
+        return html;
+    }
+
+    function selected_mobile_device_summary(devicename, deviceprice, ownshipcost) {
+        let html = `
+        <table>
+        <thead>
+            <tr>
+            <th>Mobile Device</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>${devicename}:</td>
+            <td> ${'$' + formatPrice(deviceprice)}</td>
+            <td>
+                <input type="number" class="product-quentaty-new" name="product-quantity-new" min="1" value="1" readonly  style="width: 80px;">
+            </td>
+        </tr>
+        <tr>
+            <td>Total Cost of Ownership (Annual):</td>
+            <td class="tco-price-new">${'$' + formatPrice(ownshipcost)}</td>
+            <td>
+                <input type="number" name="product-quantity-new-ownership" value="1" readonly 
+                style="
+                width: 80px;
+                padding: 8px;
+                text-align: center;
+                background: #ebebeb;
+                border: none;"
+                >
+            </td>
+        </tr>
+        </tbody>
+        </table>`;
+        return html;
+    }
+
+    function generateSlug(title) {
+        return title
+            .toLowerCase() // Convert to lowercase
+            .trim() // Remove leading and trailing spaces
+            .replace(/[^a-z0-9\s-]/g, "") // Remove special characters
+            .replace(/\s+/g, "-") // Replace spaces with hyphens
+            .replace(/-+/g, "-"); // Remove multiple hyphens
+    }
+
+
+    //get accessories list
+    /*
+    $('.accordion_head_upgrade_accessories').on('click', function (e) {
+        //e.preventDefault();
+
+        console.log('clicked upgrade device');
+
+        var obj = $(this);
+
+        const carrier = $(".carrier_name").val().trim();
+        //const deviceModel = $('#proName').val();
+        const deviceModel = $("input[name='upgradeDeviceModel']").val().trim(); // Trim to remove any extra spaces
+
+        console.log(deviceModel);
+
+        if (!obj.parent().hasClass("acc_loaded")) {
+
+            $.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: {
+                    action: 'get_accessories',
+                    //carrier,
+                    deviceModel,
+                    carrier: "Rogers Wireless", // just for testing
+                    //deviceModel: "Nubia Cymbal 2"
+                },
+                success: function (response) {
+
+                    if (response) {
+
+
+                        obj.parent().find(".accordion_body").html(response);
+                        obj.parent().addClass("acc_loaded");
+                        obj.parent().find('.fluid-loader-container').hide();
+
+                        // if ($('.accordion_body').is(':visible')) {
+                        //     $(".accordion_body").slideUp(300);
+                        //     $(".plusminus").text('+');
+                        // }
+                        // if ($(this).next(".accordion_body").is(':visible')) {
+                        //     $(this).next(".accordion_body").slideUp(300);
+                        //     $(this).children(".plusminus").text('+');
+                        // } else {
+                        //     $(this).next(".accordion_body").slideDown(300);
+                        //     $(this).children(".plusminus").text('-');
+                        // }
+
+                    } else {
+
+                        alert("No accessories found.");
+                    }
+                },
+                error: function (xhr, status, error) {
+
+                    console.error("AJAX error:", status, error);
+                    alert("There was an error loading the content.");
+                }
+            });
+        }
+    });
+    */
+
+    $('.accordion_head_upgrade_accessories').on('click', function (e) {
+        var obj = $(this);
+        obj.parent().find('.fluid-loader-container').hide();
+    })
+
+    //price section start for accessories 
+
+    const priceElement = document.querySelector('.wcpa_price_outer');
+
+
+    function formatPrice(price) {
+        price = parseFloat(price); // Ensure it's a number
+        return price.toFixed(2);
+    }
+
+    $(document).on('change', '.mob_device_model', function () {
+        let obj = $(this);
+        console.log('checked');
+        // unselect all other checkboxes
+        $('.mob_device_model').not(this).prop('checked', false);
+        let device_summary_container = $('.product-pricing-details-custom-new');
+
+        if ($(this).is(":checked")) {
+            let selectedDevice = $(this).val(); // Get the value of the selected checkbox
+            let equipmentPrice = $(this).data("equipmentprice"); // Get EquipmentPrice
+            let tcoPrice = $(this).data("tcoprice"); // Get TcoPrice
+
+            $('.sum-mob-device').text(selectedDevice)
+            $('.sum-mob-device-price').html(formatPrice(equipmentPrice));
+            $('.tco-price-new').html(formatPrice(tcoPrice));
+            // select input field name "EquipmentPrice"
+            $("input[name='EquipmentPrice']").val(formatPrice(equipmentPrice));
+            $("input[name='upgradeDeviceModel']").val(selectedDevice);
+            $('.tcoprice').val(formatPrice(tcoPrice));
+
+
+
+            $('.TotalDevicePrice .wcpa_field_label').html(selectedDevice);
+            $('.TotalDevicePrice .wcpa_field_price').html("$" + formatPrice(equipmentPrice));
+
+            $('.TotalOwnershipPrice .wcpa_field_price').html("$" + formatPrice(tcoPrice));
+
+            let selected_device_summary_html = selected_mobile_device_summary(selectedDevice, equipmentPrice, tcoPrice);
+            device_summary_container.html(selected_device_summary_html);
+
+            // Create an array to hold the values of selected checkboxes
+            var TotalAccessoriesPrice = generate_total_cost_of_accessoties($);
+            // NaN check
+            TotalAccessoriesPrice = isNaN(TotalAccessoriesPrice) ? "00.00" : TotalAccessoriesPrice;
+
+            $('.TotalAccessoriesPrice .wcpa_field_price').html("$" + formatPrice(TotalAccessoriesPrice));
+            $('.calculatePrice').val(TotalAccessoriesPrice);
+
+
+            if (priceElement) {
+
+                let TotalPrice = +parseFloat(tcoPrice) + parseFloat(equipmentPrice) + parseFloat(TotalAccessoriesPrice);
+                priceElement.innerHTML = "<span>$</span>" + formatPrice(TotalPrice);
+                console.log('new test', formatPrice(TotalPrice), parseFloat(tcoPrice), parseFloat(equipmentPrice), parseFloat(TotalAccessoriesPrice));
+            }
+
+
+            // populate accesories
+            let carrier = $(".carrier_name").val().trim();
+            carrier = getStandardizedCarrierName(carrier);
+            //const deviceModel = $('#proName').val();
+            const deviceModel = $("input[name='upgradeDeviceModel']").val().trim(); // Trim to remove any extra spaces
+
+            $.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: {
+                    action: 'get_upgrade_accessories',
+                    //carrier,
+                    deviceModel,
+                    carrier: carrier, // just for testing
+                    //deviceModel: "Nubia Cymbal 2"
+                },
+                success: function (response) {
+
+                    if (response) {
+
+
+                        accesories_container.parent().find(".accordion_body").html(response);
+                        accesories_container.parent().addClass("acc_loaded");
+                        accesories_container.parent().find('.fluid-loader-container').hide();
+
+                        // if ($('.accordion_body').is(':visible')) {
+                        //     $(".accordion_body").slideUp(300);
+                        //     $(".plusminus").text('+');
+                        // }
+                        // if ($(this).next(".accordion_body").is(':visible')) {
+                        //     $(this).next(".accordion_body").slideUp(300);
+                        //     $(this).children(".plusminus").text('+');
+                        // } else {
+                        //     $(this).next(".accordion_body").slideDown(300);
+                        //     $(this).children(".plusminus").text('-');
+                        // }
+
+                    } else {
+
+                        alert("No accessories found.");
+                    }
+                },
+                error: function (xhr, status, error) {
+
+                    console.error("AJAX error:", status, error);
+                    alert("There was an error loading the content.");
+                }
+            });
+
+            // show single add to cart button
+            single_add_to_cart_button.show();
+
+        } else {
+            device_summary_container.html(`
+                <table>
+                    <thead>
+                        <tr>
+                        <th>Mobile Device</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="3">
+                                <div class="alert alert-warning">Please Select Mobile Device</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                `);
+
+            accesories_container.parent().find(".accordion_body").html(`<div class="alert alert-warning">Please Select Mobile Device.</div>`);
+
+            // reset subtotal & total price
+            $('.TotalDevicePrice .wcpa_field_label').html('Mobile Device');
+            $('.TotalDevicePrice .wcpa_field_price').html("$0.00");
+
+            $('.TotalOwnershipPrice .wcpa_field_price').html("$0.00");
+            $('.TotalAccessoriesPrice .wcpa_field_price').html("$0.00");
+            $('.calculatePrice').val(0);
+
+            if (priceElement) {
+                priceElement.innerHTML = "<span>$</span>0.00";
+            }
+
+            // hide single add to cart button
+            single_add_to_cart_button.hide();
+        }
+
+    });
+
+
+    $(document).on('change', '.mob_device', function () {
+        let obj = $(this);
+        console.log('checked');
+
+        //if ($(this).is(":checked")) {
+
+        let equipmentPrice = $("input[name='EquipmentPrice']").val();
+        let tcoPrice = $('.tcoprice').val();
+
+        $('.TotalOwnershipPrice .wcpa_field_price').html("$" + formatPrice(tcoPrice));
+
+        // Create an array to hold the values of selected checkboxes
+        var TotalAccessoriesPrice = generate_total_cost_of_accessoties($);
+        // NaN check
+        TotalAccessoriesPrice = isNaN(TotalAccessoriesPrice) ? "00.00" : TotalAccessoriesPrice;
+
+        $('.TotalAccessoriesPrice .wcpa_field_price').html("$" + formatPrice(TotalAccessoriesPrice));
+        $('.calculatePrice').val(TotalAccessoriesPrice);
+
+        if (priceElement) {
+
+            let TotalPrice = +parseFloat(tcoPrice) + parseFloat(equipmentPrice) + parseFloat(TotalAccessoriesPrice);
+            priceElement.innerHTML = "<span>$</span>" + formatPrice(TotalPrice);
+            console.log('new test', formatPrice(TotalPrice), parseFloat(tcoPrice), parseFloat(equipmentPrice), parseFloat(TotalAccessoriesPrice));
+        }
+        //}
+
+    });
+
+    /*$(document).change('.acc_qty', function () {
+        let obj = $(this);
+
+        let equipmentPrice = $("input[name='EquipmentPrice']").val();
+        let tcoPrice = $('.tcoprice').val();
+
+        // Create an array to hold the values of selected checkboxes
+        var TotalAccessoriesPrice = generate_total_cost_of_accessoties($);
+        // NaN check
+        TotalAccessoriesPrice = isNaN(TotalAccessoriesPrice) ? "00.00" : TotalAccessoriesPrice;
+        $('.TotalAccessoriesPrice .wcpa_field_price').html("$" + formatPrice(TotalAccessoriesPrice));
+        $('.calculatePrice').val(TotalAccessoriesPrice);
+
+        console.log('TotalAccessoriesPrice', TotalAccessoriesPrice);
+
+        if (priceElement) {
+
+            let TotalPrice = +parseFloat(tcoPrice) + parseFloat(equipmentPrice) + parseFloat(TotalAccessoriesPrice);
+            priceElement.innerHTML = "<span>$</span>" + formatPrice(TotalPrice);
+            console.log('new test' , TotalPrice);
+        }
+    });*/
+
+    function generate_total_cost_of_accessoties($) {
+        var selectedValues = [];
+        var TotalAccessoriesPrice = 0;
+        // Loop through all the selected checkboxes
+        $('.mob_device:checked').each(function () {
+            // Get the value of each selected checkbox
+
+            selectedValues.push({
+                value: $(this).val(),
+                price: $(this).data('price'),
+                qty: $(this).closest('.device-check').find('.acc_qty').val()
+            });
+            var price = +$(this).data('price');
+            var qty = +$(this).closest('.device-check').find('.acc_qty').val();
+            TotalAccessoriesPrice = TotalAccessoriesPrice + (price * qty)
+        });
+        return TotalAccessoriesPrice;
+    }
+}
+
+export { UpgradeMobileDevice };

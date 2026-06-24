@@ -1,0 +1,488 @@
+
+
+<div class="new-device-popup custom-modal-main" >
+        <div class="custom-modal-inner">        
+        <div class="close-btn">X</div>
+            <div class="custom-modal-wrap">
+                <div class="pop-up-content-wrap">
+                  
+
+
+                </div>
+            </div>  
+        </div>  
+        <div class="bg-overlay"></div>
+</div>
+
+<div class="transfer-service-in-popup custom-modal-main" >
+        <div class="custom-modal-inner">        
+        <div class="close-btn">X</div>
+            <div class="custom-modal-wrap">
+                <div class="pop-up-content-wrap">
+                  
+
+
+                </div>
+            </div>  
+        </div>  
+        <div class="bg-overlay"></div>
+</div>
+
+
+<div class="accountServices">
+	<h2>Account Services</h2>
+	<ul>
+		<?php 
+
+		$current_user = wp_get_current_user();
+		$user_name = $current_user->display_name;
+		// Get the user's first name, last name, and email
+		$first_name = $current_user->first_name;
+		$last_name = $current_user->last_name;
+		 $email = $current_user->user_email;
+
+		/*$result= get_pass_through_key_from_email($email);
+		$result = json_decode($result,true);
+
+		//print_r($result);
+
+		if (trim($result[0]['BackendApiKey'])!="") {
+
+			$BackendApiKey = trim($result[0]['BackendApiKey']);
+		}
+
+		if (trim($result[0]['FrontendApiKey'])!="") {
+
+			$FrontendApiKey = trim($result[0]['FrontendApiKey']);
+		}
+		
+		 $login_result= get_login_direct_url($email,$FrontendApiKey,$BackendApiKey);
+		 //echo $login_result;
+
+		 $redirect_url  = stripslashes($login_result);
+		 //echo $redirect_url;
+		 
+
+
+   		*/
+
+		$newDevice = get_field('new_device');
+		$upgrade_existing_device = get_field('upgrade_existing_device');
+		$newDevice = $newDevice?$newDevice:"#";
+		$upgrade_existing_device = $upgrade_existing_device?$upgrade_existing_device:"#";
+
+
+
+		$new_device_cat="/product-category/employee/employee_new_device/";
+		$upgrade_device_cat="/product-category/employee/employee_upgrade_device/telus_upgrade_device-employee_upgrade_device";
+		$port_to_car_cat="/product/change-carriers";
+		$accessories_link="/product/accessories";
+		
+			
+			
+			
+	
+		//if($newDevice){
+			?>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/employee-eligibility-lookup/" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-search edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/employee-eligibility-lookup/" target="_self">
+				<span class="edgtf-iwt-title-text">Lookup Employee </span><span class="edgtf-iwt-title-text"> My Device Information</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/activate-device/">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-notebook edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/activate-device/" >
+				<span class="edgtf-iwt-title-text">Add a Line for An Existing Device</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/add-and-remove-features/">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-briefcase edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/add-and-remove-features/" >
+				<span class="edgtf-iwt-title-text">Add or Delete</span><span class="edgtf-iwt-title-text"> Features</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/change-number/" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-tools edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/change-number/" target="_self">
+				<span class="edgtf-iwt-title-text">Change Phone Number</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/switch-device" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-upload edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/switch-device" target="_self">
+				<span class="edgtf-iwt-title-text">Change Switch Device </span><span class="edgtf-iwt-title-text">(Spare Device) </span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="<?php echo $accessories_link;?>" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-camera edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="<?php echo $accessories_link;?>" target="_self">
+				<span class="edgtf-iwt-title-text">Order Accessories</span><span class="edgtf-iwt-title-text"> Only</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+
+				<!--<a itemprop="url" href="/product-category/employee/employee_new_device/telus_new_device/" target="_self">--> 
+				<a  class="new-device" itemprop="url" href="#" target="_self" data-term="300">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-mobile edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<!--<a itemprop="url" href="/product-category/employee/employee_new_device/telus_new_device/" target="_self">--> 
+				<a  class="new-device" itemprop="url" href="#" target="_self" data-term="300">
+				<span class="edgtf-iwt-title-text">Purchase Device</span><span class="edgtf-iwt-title-text">& Service</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="<?php echo $port_to_car_cat;?>" target="_self">
+				
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-aperture edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<!-- <a  class="new-device" itemprop="url" href="#" target="_self" data-term="311"> -->
+				<a itemprop="url" href="<?php echo $port_to_car_cat;?>" target="_self">
+				<span class="edgtf-iwt-title-text">Port To A New</span><span class="edgtf-iwt-title-text">Carrier</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/reassign-device/" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-adjustments edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/reassign-device/" target="_self">
+				<span class="edgtf-iwt-title-text">Reassign Line</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/unsuspend-line/" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-edit edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/unsuspend-line/" target="_self">
+				<span class="edgtf-iwt-title-text">Resume Service</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				
+				<a itemprop="url" href="/temp-suspend/" target="_self">
+				
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-clock edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				
+
+				<a itemprop="url" href="/temp-suspend/" target="_self">				
+				
+				<span class="edgtf-iwt-title-text">Suspend Service</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/cancel-contract/">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-caution edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/cancel-contract/">
+				<span class="edgtf-iwt-title-text">Terminate Service</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<!--<a itemprop="url" href="/product-category/employee/employee_personal/employee_telus_personal/">--> 
+				<!-- <a itemprop="url" href="/product-category/cadmin/cadmin_new_device/cadmin_verizon_new_device/"> -->
+				<a  class="transfer-service-in" itemprop="url" href="#" target="_self" data-term="468">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-clipboard edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<!--<a itemprop="url" href="/product-category/employee/employee_personal/employee_telus_personal/">--> 
+				<!-- <a itemprop="url" href="/product-category/cadmin/cadmin_new_device/cadmin_verizon_new_device//"> -->
+				<a  class="transfer-service-in" itemprop="url" href="#" target="_self" data-term="468">
+				<span class="edgtf-iwt-title-text">Transfer Service In</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/transfer-to-personal/">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-layers edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/transfer-to-personal/">
+				<span class="edgtf-iwt-title-text">Transfer Service Out (Port Carrier or Same Carrier)</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon reporting" >
+				<a href="#" >
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-piechart edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content reporting" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a href="#">
+				<span class="edgtf-iwt-title-text">Billing</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+			<!-- <li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="/return-device/" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+					<i class="edgtf-icon-et-line icon-refresh edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="/return-device/" target="_self">
+				<span class="edgtf-iwt-title-text">Return Device</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<a itemprop="url" href="#" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-shield edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="#" target="_self">
+				<span class="edgtf-iwt-title-text">Designate Employee Mobile Order Approval</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li> -->
+
+		<?php //} ?>
+		<?php /* //if($upgrade_existing_device){ ?>
+			<li>
+				<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+				<div class="edgtf-iwt-icon">
+				<!-- <a  class="new-device" itemprop="url" href="#" target="_self" data-term="325"> -->
+				<a itemprop="url" href="<?php echo $upgrade_device_cat;?>" target="_self">
+				<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-phone edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+				</span>
+				</a>
+				</div>
+				<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+				<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+				<p class="edgtf-iwt-title" style="margin-top: 17px">
+				<a itemprop="url" href="<?php echo $upgrade_device_cat;?>" target="_self">
+				<span class="edgtf-iwt-title-text">Upgrade</span>
+				</a>
+				</p>
+				</div>
+				</div>
+			</li>
+		<?php //} ?>
+		
+		
+		<li>
+			<div class="edgtf-iwt clearfix edgtf-iwt-icon-top edgtf-iwt-icon-medium edgtf-iwt-center edgtf-iwt-underline">
+			<div class="edgtf-iwt-icon">
+			<a itemprop="url" href="/replace-sim/" target="_self">
+			
+			<span class="edgtf-icon-shortcode edgtf-normal" data-color="#00afd2">
+				<i class="edgtf-icon-et-line icon-aperture edgtf-icon-element" style="color: #00afd2;font-size:35px"></i>
+			</span>
+			</a>
+			</div>
+			<div class="edgtf-iwt-line" style="background-color: #666666"></div>
+			<div class="edgtf-iwt-content" style="padding-top: 7px;line-height: 19px;">
+			<p class="edgtf-iwt-title" style="margin-top: 17px">
+			<!-- <a  class="new-device" itemprop="url" href="#" target="_self" data-term="311"> -->
+			<a itemprop="url" href="/replace-sim/" target="_self">
+			<span class="edgtf-iwt-title-text">Replace SIM</span>
+			</a>
+			</p>
+			</div>
+			</div>
+		</li>
+		<?php */?>
+	
+	</ul>
+</div>
+<div class="clearfix"></div>
